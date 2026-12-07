@@ -1,0 +1,323 @@
+  <main class="scroll" id="top">
+    <div class="stage" id="stage">
+
+      <div class="hero-media" id="heroMedia">
+        <video id="heroVid"
+          data-src="/media/video-01.mp4" data-src-m="/media/video-01-m.mp4"
+          poster="/media/image-02.webp"
+          autoplay muted loop playsinline preload="auto"></video>
+        <script is:inline>(function(){var c=navigator.connection,w=innerWidth||document.documentElement.clientWidth||screen.width,m=w<=900||Math.min(screen.width,screen.height)<=600||!!(c&&c.saveData);window.__mobileMedia=m;var v=document.getElementById('heroVid');v.src=m?v.dataset.srcM:v.dataset.src})()</script>
+      </div>
+
+      <div class="planets" id="planets" aria-hidden="true">
+        <div class="shot active" data-i="0"><video muted playsinline preload="none"
+            src="/media/video-02.mp4" data-src-m="/media/video-02-m.mp4"
+            data-poster="/media/image-03.webp"></video>
+        </div>
+        <div class="shot" data-i="1"><video muted playsinline preload="none"
+            src="/media/video-03.mp4" data-src-m="/media/video-03-m.mp4"
+            data-poster="/media/image-04.webp"></video>
+        </div>
+        <div class="shot" data-i="2"><video muted playsinline preload="none"
+            src="/media/video-04.mp4" data-src-m="/media/video-04-m.mp4"
+            data-poster="/media/image-05.webp"></video>
+        </div>
+        <div class="shot" data-i="3"><video muted playsinline preload="none"
+            src="/media/video-05.mp4" data-src-m="/media/video-05-m.mp4"
+            data-poster="/media/image-06.webp"></video>
+        </div>
+      </div>
+      <audio id="mu0"
+        src="/media/audio-01.mp3"
+        loop preload="none"></audio>
+      <audio id="mu1"
+        src="/media/audio-02.mp3"
+        loop preload="none"></audio>
+      <audio id="mu2"
+        src="/media/audio-03.mp3"
+        loop preload="none"></audio>
+      <audio id="mu3"
+        src="/media/audio-04.mp3"
+        loop preload="none"></audio>
+      <div class="dim" id="dim"></div>
+
+      <div class="hero-ui" id="heroUi">
+        <div class="scrim"></div>
+        <div class="hero-bottom">
+          <div class="hero-main">
+            <div class="hl">
+              <h1>A world of <b>wonder.</b><br>A universe of <b>possibilities.</b></h1>
+            </div>
+            <div class="hr">
+              <p>A one-of-a-kind experiential destination designed to inspire a generation of curious minds.</p>
+              <button class="explore" id="cta" type="button">Explore the verse
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <ul class="quick">
+            <li><a href="#tickets"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path
+                      d="M3 9a2 2 0 0 0 0 6v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-6V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z" />
+                    <path d="M14 6v12" stroke-dasharray="2 2.5" />
+                  </svg></span>Tickets</a></li>
+            <li><a href="#memberships"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+                    <path d="M3.5 10h17M8 3v4M16 3v4" />
+                    <path d="M12 13.2l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1L9 15.4l2.1-.3z" />
+                  </svg></span>Memberships</a></li>
+            <li><a href="#schools"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 20V10l8-5 8 5v10" />
+                    <path d="M2.5 20h19M9 20v-5a3 3 0 0 1 6 0v5" />
+                  </svg></span>Schools</a></li>
+            <li><a href="#birthdays"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 20v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M3 20h18" />
+                    <path d="M4 16c2 1.6 3 1.6 4 0 1.4 1.6 2.6 1.6 4 0 1.4 1.6 2.6 1.6 4 0 1 1.6 2 1.6 4 0" />
+                    <path d="M12 12V8M12 6.2c.9-.9.9-1.6 0-2.6-.9 1-.9 1.7 0 2.6z" />
+                  </svg></span>Birthdays</a></li>
+            <li><a href="#events"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+                    <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />
+                  </svg></span>Events</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel-wrap" id="pw">
+        <div class="copies first" id="copies">
+          <section class="copy active" data-i="0" aria-label="Planet Wild">
+            <h2>Planet Wild</h2>
+            <h3>Immersive experience of Holozoo</h3>
+            <p>Meet glowing creatures, wander ancient forests and learn how every living thing connects.</p>
+            <ul class="feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="6" cy="11" r="1.8" />
+                  <circle cx="10" cy="6.5" r="1.8" />
+                  <circle cx="15" cy="6.5" r="1.8" />
+                  <circle cx="19" cy="11" r="1.8" />
+                  <path
+                    d="M12.5 12c3 0 5 3 5 5.2 0 1.6-1.4 2.2-2.8 1.8-1-.3-1.5-.5-2.2-.5s-1.2.2-2.2.5c-1.4.4-2.8-.2-2.8-1.8 0-2.2 2-5.2 5-5.2z" />
+                </svg><span>Glowing Creatures</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l5 7h-3l4 6H6l4-6H7z" />
+                  <path d="M12 16v5" />
+                </svg><span>Ancient Forests</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="6" cy="12" r="2.2" />
+                  <circle cx="18" cy="6" r="2.2" />
+                  <circle cx="18" cy="18" r="2.2" />
+                  <path d="M8 11l8-4M8 13l8 4" />
+                </svg><span>Living Connections</span></li>
+            </ul>
+          </section>
+          <section class="copy" data-i="1" aria-label="Planet Imagination">
+            <h2>Immerse. Create. Express.</h2>
+            <h3>Planet Imagination</h3>
+            <p>A multi-sensory world where art, technology and imagination come together.</p>
+            <ul class="feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2l9 5v10l-9 5-9-5V7z" />
+                  <path d="M12 12l9-5M12 12v10M12 12L3 7" />
+                </svg><span>Immersive Art Rooms</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path
+                    d="M12 3a9 9 0 100 18c1.3 0 2-.8 2-1.8 0-1-.9-1.4-.9-2.4 0-.9.7-1.6 1.7-1.6H17a4 4 0 004-4c0-4-4-8.2-9-8.2z" />
+                  <circle cx="7.5" cy="11" r="1" />
+                  <circle cx="10" cy="7" r="1" />
+                  <circle cx="15" cy="7.5" r="1" />
+                </svg><span>Digital Art Creation</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 11V5a2 2 0 014 0v6" />
+                  <path d="M13 10.5a2 2 0 014 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-3l-2-3.5a1.8 1.8 0 013-2L9 13" />
+                </svg><span>Interactive Installations</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3c.8 4.6 3.4 7.2 8 8-4.6.8-7.2 3.4-8 8-.8-4.6-3.4-7.2-8-8 4.6-.8 7.2-3.4 8-8z" />
+                </svg><span>Story Worlds</span></li>
+            </ul>
+          </section>
+          <section class="copy" data-i="2" aria-label="Planet Innovation">
+            <h2>STEM Makers</h2>
+            <h3>Planet Innovation</h3>
+            <p>The next generation innovation arena where children bring ideas to life through robotics, AI, design,
+              engineering and real-world making.</p>
+            <ul class="feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="8" width="14" height="11" rx="3" />
+                  <path d="M12 8V4M9 13h.01M15 13h.01M9 16h6M3 13v3M21 13v3" />
+                </svg><span>Robotics Lab</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14" />
+                </svg><span>Coding Studio</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+                </svg><span>Engineering Garage</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                  <rect x="9.5" y="9.5" width="5" height="5" />
+                  <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                </svg><span>AI &amp; Automation</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 9a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2h-4l-1.5-2h-3L9 17H5a2 2 0 01-2-2z" />
+                </svg><span>Immersive Simulations</span></li>
+            </ul>
+          </section>
+          <section class="copy" data-i="3" aria-label="Planet Discovery">
+            <h2>Sand Cafe and Social Zone</h2>
+            <h3>Planet Discovery</h3>
+            <p>The heart of CURO Verse where families connect, kids explore, learn and make lifelong memories.</p>
+            <ul class="feats">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10" />
+                </svg><span>Signature Dining</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 20h16M5 20v-7h3v-2h2V8h4v3h2v2h3v7" />
+                  <path d="M12 8V4l3 1-3 1" />
+                </svg><span>Indoor Sand Play</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3" />
+                  <path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z" />
+                  <path d="M6 18v2M18 18v2" />
+                </svg><span>Parent Lounge</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3.2" />
+                  <path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6" />
+                  <path d="M16 5a3 3 0 010 6M18 14c2 .8 3 2.8 3 6" />
+                </svg><span>Family Social Zone</span></li>
+            </ul>
+          </section>
+
+        </div>
+      </div>
+
+      <div class="dots" id="dots" role="group" aria-label="Planets">
+        <button class="dot active" type="button" data-i="0" style="--n:0" aria-label="Planet Wild"></button>
+        <button class="dot" type="button" data-i="1" style="--n:1" aria-label="Planet Imagination"></button>
+        <button class="dot" type="button" data-i="2" style="--n:2" aria-label="Planet Innovation"></button>
+        <button class="dot" type="button" data-i="3" style="--n:3" aria-label="Planet Discovery"></button>
+      </div>
+
+      <nav class="dock" id="switch" aria-label="Switch planet">
+        <div class="dock-top"><span>Explore the four worlds</span>
+          <span class="arrows"><button class="arr" id="prevP" type="button" aria-label="Previous planet"><svg width="14"
+                height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg></button><button class="arr next" id="nextP" type="button" aria-label="Next planet"><svg width="14"
+                height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" />
+              </svg></button></span>
+        </div>
+        <div class="cards">
+          <button class="pt active" type="button" data-i="0" aria-label="Planet Wild" style="--n:0"
+            aria-current="true"><span class="shape"><span class="in" aria-hidden="true"><svg class="wv"
+                  viewBox="0 0 156 100" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="wa0" x1="0" x2="1">
+                      <stop offset="0" style="stop-color:var(--c)" />
+                      <stop offset="1" style="stop-color:var(--c2)" />
+                    </linearGradient>
+                    <linearGradient id="wb0" x1="1" x2="0">
+                      <stop offset="0" style="stop-color:var(--c2)" />
+                      <stop offset="1" style="stop-color:var(--c)" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa0)" opacity=".6" />
+                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb0)" opacity=".45" />
+                </svg><span class="wm g0">HOLOZOO</span></span><i class="bar"><b></b></i></span></button>
+          <button class="pt" type="button" data-i="1" aria-label="Planet Imagination" style="--n:1"><span
+              class="shape"><span class="in" aria-hidden="true"><svg class="wv" viewBox="0 0 156 100"
+                  preserveAspectRatio="none" style="transform:scaleX(-1)">
+                  <defs>
+                    <linearGradient id="wa1" x1="0" x2="1">
+                      <stop offset="0" style="stop-color:var(--c)" />
+                      <stop offset="1" style="stop-color:var(--c2)" />
+                    </linearGradient>
+                    <linearGradient id="wb1" x1="1" x2="0">
+                      <stop offset="0" style="stop-color:var(--c2)" />
+                      <stop offset="1" style="stop-color:var(--c)" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa1)" opacity=".6" />
+                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb1)" opacity=".45" />
+                </svg><span class="wm"><span class="g1a">IMMERSIVE</span><span class="g1b">ARTS</span></span></span><i
+                class="bar"><b></b></i></span></button>
+          <button class="pt" type="button" data-i="2" aria-label="Planet Innovation" style="--n:2"><span
+              class="shape"><span class="in" aria-hidden="true"><svg class="wv" viewBox="0 0 156 100"
+                  preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="wa2" x1="0" x2="1">
+                      <stop offset="0" style="stop-color:var(--c)" />
+                      <stop offset="1" style="stop-color:var(--c2)" />
+                    </linearGradient>
+                    <linearGradient id="wb2" x1="1" x2="0">
+                      <stop offset="0" style="stop-color:var(--c2)" />
+                      <stop offset="1" style="stop-color:var(--c)" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa2)" opacity=".6" />
+                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb2)" opacity=".45" />
+                </svg><span class="wm g2">STEM LAB</span></span><i class="bar"><b></b></i></span></button>
+          <button class="pt" type="button" data-i="3" aria-label="Planet Discovery" style="--n:3"><span
+              class="shape"><span class="in" aria-hidden="true"><svg class="wv" viewBox="0 0 156 100"
+                  preserveAspectRatio="none" style="transform:scaleX(-1)">
+                  <defs>
+                    <linearGradient id="wa3" x1="0" x2="1">
+                      <stop offset="0" style="stop-color:var(--c)" />
+                      <stop offset="1" style="stop-color:var(--c2)" />
+                    </linearGradient>
+                    <linearGradient id="wb3" x1="1" x2="0">
+                      <stop offset="0" style="stop-color:var(--c2)" />
+                      <stop offset="1" style="stop-color:var(--c)" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa3)" opacity=".6" />
+                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb3)" opacity=".45" />
+                </svg><span class="wm"><span class="g3a">SAND</span> <span class="g3b">CAFÉ</span></span></span><i
+                class="bar"><b></b></i></span></button>
+        </div>
+      </nav>
+
+      <div class="exit" id="exit"></div>
+
+      <button class="cue" id="cue" type="button" aria-label="Scroll down to explore">
+        <span class="cue-t" id="cueT">Scroll</span>
+        <span class="cue-line" aria-hidden="true"><i></i></span>
+      </button>
+
+      <button class="snd" id="snd" type="button" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4z" />
+          <path id="sndwave" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12" opacity="0" />
+          <path id="sndx" d="m16 9 5 6m0-6-5 6" />
+        </svg>
+        <span id="sndt">Sound off</span>
+      </button>
+    </div>
+  </main>
