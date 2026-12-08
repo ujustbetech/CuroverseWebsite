@@ -4944,3 +4944,18 @@
         width: 100%
       }
     }
+
+    /* the planets are the full planet logos (emblem + name lockup), shown whole */
+    .cs .bs-pl.em {
+      width: 128px;
+      height: 85px;
+      margin: -42px 0 0 -64px
+    }
+
+    @media (max-width: 640px) {
+      .cs .bs-pl.em {
+        width: 100px;
+        height: 67px;
+        margin: -33px 0 0 -50px
+      }
+    }
