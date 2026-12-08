@@ -16,7 +16,7 @@
         /* jellyfish: bell breathes, every tentacle strip sways with a travelling wave that grows toward the tips */
         function drawJelly(t) {
           jx.globalCompositeOperation = 'source-over'; jx.fillStyle = '#fff'; jx.fillRect(0, 0, JW, JH);
-          var p = Math.sin(t * 1.25), amp = JW * .045;
+          var kj = t - cheerT - .25, bj = kj > 0 && kj < 3.2 ? Math.pow(1 - kj / 3.2, 1.3) : 0, p = Math.sin(t * 1.25) + bj * 1.2 * Math.sin(t * 7), amp = JW * .045 * (1 + 1.7 * bj);
           for (var y = 0; y < JH; y += S) {
             var h = Math.min(S, JH - y), u = (y - Y0) / (JH - Y0), w = u > 0 ? Math.pow(u, 1.25) : 0;
             var dx = amp * w * (Math.sin(t * 1.3 - y * .007) + .35 * Math.sin(t * 2.1 - y * .013 + 1.7)) + amp * .12 * Math.sin(t * .8);
@@ -35,6 +35,11 @@
             else if (c < UP + WAVE) { a = 1; var tw = c - UP, env = Math.min(1, tw / .5) * Math.min(1, (WAVE - tw) / .5); ang = env * (8 * Math.PI / 180) * Math.sin(tw * 2 * Math.PI / .75) }
             else if (c < UP + WAVE + DOWN) a = 1 - ease((c - UP - WAVE) / DOWN);
           }
+          var kc = te - cheerT;
+          if (kc >= 0 && kc < CHEER) {
+            var up = ease(Math.min(1, kc / .25)), dn = ease(Math.min(1, (CHEER - kc) / .3)), env = Math.min(1, kc / .25) * Math.min(1, (CHEER - kc) / .4);
+            a = Math.max(a, Math.min(up, dn)); ang = ang * (1 - env) + env * (15 * Math.PI / 180) * Math.sin(kc * 2 * Math.PI / .42)
+          }
           rx.globalCompositeOperation = 'source-over'; rx.globalAlpha = 1; rx.fillStyle = '#fff'; rx.fillRect(0, 0, M.W, M.H);
           rx.drawImage(I, 0, 0);
           if (a > 0) {
@@ -43,7 +48,8 @@
             wx.globalCompositeOperation = 'source-over'; rx.globalAlpha = a; rx.drawImage(wc, 0, 0); rx.globalAlpha = 1;
           }
         }
-        var raf = 0, t0 = 0, stopT = 0;
+        var raf = 0, t0 = 0, stopT = 0, cheerT = -99, CHEER = 3.4;
+        document.addEventListener('curo:cheer', function () { cheerT = (performance.now() - t0) / 1000 });
         function frame(now) { var t = (now - t0) / 1000; drawJelly(t); drawRobot(t); raf = requestAnimationFrame(frame) }
         function start() { clearTimeout(stopT); if (raf) return; t0 = performance.now(); raf = requestAnimationFrame(frame) }
         function stop() { clearTimeout(stopT); stopT = setTimeout(function () { if (!cs.classList.contains('open')) { cancelAnimationFrame(raf); raf = 0 } }, 900) }

@@ -107,7 +107,7 @@ $site = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $host)
 
 $vars = [
     'email' => $email,
-    'time'  => date('d M Y, H:i') . ' (server time)',
+    'time'  => (new DateTime('now', new DateTimeZone('Asia/Kolkata')))->format('d M Y, h:i A') . ' IST',
     'site'  => $site,
 ];
 
