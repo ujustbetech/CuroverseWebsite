@@ -320,11 +320,9 @@
         }
         /* the button collapses to the centre and bursts; the CV mark appears there as the sun and the four worlds orbit it.
            Hovering or focusing pauses a world; selecting it opens the matching homepage scene. */
+        /* dev: a single orbit carrying the living Planet Wild globe (the other three worlds are parked for now) */
         var ORB = [
-          { f: 'holozoo', name: 'Planet Wild', detail: 'Holozoo', g: '190,160,248', r: 105, T: 16, a0: .45, inc: 58, om0: 20, w: .10 },
-          { f: 'immersive-arts', name: 'Planet Imagination', detail: 'Immersive Arts', g: '245,154,199', r: 155, T: 16, a0: 2.02, inc: 36, om0: -35, w: -.08 },
-          { f: 'stem-lab', name: 'Planet Innovation', detail: 'STEM Lab', g: '124,217,186', r: 200, T: 16, a0: 3.59, inc: 20, om0: 70, w: .06 },
-          { f: 'sand-cafe', name: 'Planet Discovery', detail: 'Sand Caf\u00e9', g: '118,215,231', r: 245, T: 16, a0: 5.16, inc: 10, om0: -10, w: -.05 }
+          { f: 'holozoo', name: 'Planet Wild', detail: 'Holozoo', g: '190,160,248', r: 400, T: 22, a0: .45, inc: 58, om0: 20, w: .10, globe: true }
         ], orbitRaf = 0;
         function openBurst() {
           form.classList.add('bs');
@@ -335,16 +333,27 @@
           var paths = [].slice.call(st.querySelectorAll('path')); paths.forEach(function (pt, n) { pt.style.setProperty('--g', ORB[n].g) });
           var pls = ORB.map(function (o, n) {
             var d = document.createElement('button'); d.type = 'button'; d.className = 'bs-pl'; d.style.setProperty('--g', o.g); d.style.setProperty('--n', n); d.setAttribute('aria-label', 'Explore ' + o.name + ': ' + o.detail);
-            d.innerHTML = '<img src="/media/worlds/island-' + o.f + '.webp" alt="" width="96" height="96"><span class="bs-tag">' + o.name + '<small>' + o.detail + ' · Explore →</small></span>'; st.appendChild(d); return d
+            d.innerHTML = (o.globe ? '<span class="bs-gl"></span>' : '<img src="/media/worlds/island-' + o.f + '.webp" alt="" width="96" height="96">') + '<span class="bs-tag">' + o.name + '<small>' + o.detail + ' · Explore →</small></span>'; st.appendChild(d); return d
           });
           form.appendChild(st);
+          pls.forEach(function (d, n) {
+            if (!ORB[n].globe) return;
+            var box = d.querySelector('.bs-gl'); d.classList.add('gl');
+            import('./livingglobe.js').then(function (m) { return m.createGlobe(box) }).then(function (gl) {
+              if (!gl) { d.classList.add('gl-off'); return }
+              if (!st.isConnected) { gl.destroy(); return }
+              gl.resize(); gl.start(); d.classList.add('gl-on'); st._gl = gl
+            }).catch(function () { d.classList.add('gl-off') })
+          });
           /* all four orbits share one slightly tilted plane (the look you liked); each ellipse also rocks gently by a few degrees,
              at its own pace and phase, so the system has a little rotation. Hovering a world freezes only that world and its orbit. */
-          var K = 1, stageW = 0, stageH = 0, RAD = Math.PI / 180, RY = .4;
+          var K = 1, KX = 1, stageW = 0, stageH = 0, RAD = Math.PI / 180, RY = .24;
           function sizeOrbit() {
             stageW = st.clientWidth; stageH = st.clientHeight;
-            var half = pls[0].offsetWidth / 2;
-            K = Math.min(fx === 'cosmos' ? 1.5 : 1, stageW / 540, (stageH / 2 - half - 10) / (245 * RY));
+            var half = pls[0].offsetWidth / 2, rmax = Math.max.apply(null, ORB.map(function (o) { return o.r }));
+            /* the ellipse is sized on each axis on its own: as wide as the stage allows, as tall as the height allows */
+            KX = Math.min(2, (stageW - half * 2 - 20) / (rmax * 2));
+            K = Math.max(.3, Math.min(1.5, (stageH / 2 - half - 10) / (rmax * RY)));
           }
           sizeOrbit();
           var coarse = window.matchMedia('(hover: none)').matches, tapT = 0, th = ORB.map(function (o) { return o.a0 }), tm = ORB.map(function (o, n) { return n * 2.2 }), held = ORB.map(function () { return false });
@@ -359,9 +368,9 @@
               var u = still ? 1 : Math.min(1, Math.max(0, (now - t0 - 350 - n * 130) / 850)), e = 1 - Math.pow(1 - u, 3);
               var q = project(o, th[n], tm[n], n), d01 = (q.Z + 1) / 2, sc = (.74 + .38 * d01) * (.3 + .7 * e) * (K < 1 ? .85 : 1), el = pls[n];
               var bob = still ? 0 : Math.sin(tm[n] * 2 + n * 1.7) * 5;
-              el.style.transform = 'translate(' + (q.X * K * e).toFixed(1) + 'px,' + (q.Y * K * e + bob * e).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+              el.style.transform = 'translate(' + (q.X * KX * e).toFixed(1) + 'px,' + (q.Y * K * e + bob * e).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
               el.style.opacity = (e * (.62 + .38 * d01)).toFixed(3); el.style.zIndex = q.Z > 0 ? 3 : 1;
-              var dstr = '', j, pp; for (j = 0; j <= 72; j++) { pp = project(o, j / 72 * 2 * Math.PI, tm[n], n); dstr += (j ? 'L' : 'M') + (stageW / 2 + pp.X * K).toFixed(1) + ' ' + (stageH / 2 + pp.Y * K).toFixed(1) }
+              var dstr = '', j, pp; for (j = 0; j <= 72; j++) { pp = project(o, j / 72 * 2 * Math.PI, tm[n], n); dstr += (j ? 'L' : 'M') + (stageW / 2 + pp.X * KX).toFixed(1) + ' ' + (stageH / 2 + pp.Y * K).toFixed(1) }
               paths[n].setAttribute('d', dstr);
             });
           }
@@ -414,7 +423,7 @@
           CX.play(r.left + r.width / 2, r.top + r.height / 2, r.width, r.height, reduce, new URLSearchParams(location.search).get('bg') === 'dark', { x: field.left + field.width * .38, y: field.top + field.height / 2 }, { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, w: r0.width, h: r0.height });
           if (reduce) swapTitle(); else swT = setTimeout(swapTitle, 1500);
         }
-        function closeDoors() { if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null } resetTitle(); if (CX) CX.stop(); cs.classList.remove('cx', 'cxf'); form.classList.remove('cx'); cancelAnimationFrame(orbitRaf); form.classList.remove('dr', 'bs'); [].slice.call(form.querySelectorAll('.dr-door,.dr-light,.dr-worlds,.bs-stage')).forEach(function (e) { e.remove() }) }
+        function closeDoors() { if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null } resetTitle(); if (CX) CX.stop(); cs.classList.remove('cx', 'cxf'); form.classList.remove('cx'); cancelAnimationFrame(orbitRaf); form.classList.remove('dr', 'bs'); [].slice.call(form.querySelectorAll('.dr-door,.dr-light,.dr-worlds,.bs-stage')).forEach(function (e) { if (e._gl) e._gl.destroy(); e.remove() }) }
         function moonPop() {
           /* globe: no celebration. The pill melts into a glass disc and the globe appears in it, centred. */
           if (fx === 'globe') { if (G && form.classList.contains('g3')) { G.show(form); G.pop() } else form.classList.add('pop'); return }

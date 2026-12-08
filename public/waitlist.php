@@ -1,6 +1,6 @@
 <?php
 /**
- * CUROVerse waitlist endpoint.
+ * CURO Verse waitlist endpoint.
  *
  * POST email=<address>  ->  emails the user (confirmation) and the admin (notification).
  * Returns JSON: {"ok":true} or {"ok":false,"error":"..."}.
@@ -13,7 +13,7 @@
 // ---------- Settings: edit these ----------
 const ADMIN_EMAIL    = 'khizar.shaikh@karuyaki.com';   // receives "new signup" mail
 const FROM_EMAIL     = 'noreply@curoverse.in';          // must be a real mailbox on this domain
-const FROM_NAME      = 'CUROVerse';
+const FROM_NAME      = 'CURO Verse';
 const SITE_URL       = 'https://curoverse.in';          // used for the logo, hero image and button in emails
 // ------------------------------------------
 
@@ -113,17 +113,17 @@ $vars = [
 
 $ok1 = send_mail(
     $email,
-    "You're on the CUROVerse waitlist",
+    "You're on the CURO Verse waitlist",
     load_template('user.html', $vars),
     "You're on the list.\n\n"
-    . "Thank you for joining the CUROVerse waitlist. Four extraordinary worlds are taking shape in Gurugram, "
+    . "Thank you for joining the CURO Verse waitlist. Four extraordinary worlds are taking shape in Gurugram, "
     . "and you'll be among the first to hear when the doors open.\n\n"
     . "Planet Wild - the immersive Holozoo\n"
     . "Planet Imagination - Immerse. Create. Express.\n"
     . "Planet Innovation - STEM makers\n"
     . "Planet Discovery - Sand Cafe and social zone\n\n"
     . "Explore the verse: $site\n\n"
-    . "You're receiving this because $email was entered on the CUROVerse waitlist. "
+    . "You're receiving this because $email was entered on the CURO Verse waitlist. "
     . "If that wasn't you, you can safely ignore this email.\n\n"
     . "(c) 2026 CURO Verse - Gurugram, India"
 );
