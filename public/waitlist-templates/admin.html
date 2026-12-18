@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="supported-color-schemes" content="dark light">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>New waitlist signup</title>
 <style>
   @media (max-width: 620px) {
@@ -14,29 +14,33 @@
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background-color:#07061a;-webkit-text-size-adjust:100%;">
+<body style="margin:0;padding:0;background-color:#eef1fb;-webkit-text-size-adjust:100%;">
 
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#07061a;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#eef1fb;">
   {{email}} just joined the CURO Verse waitlist.&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
 </div>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#07061a" style="background-color:#07061a;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1fb" style="background-color:#eef1fb;">
 <tr><td align="center" style="padding:28px 12px;">
 
   <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
 
-    <!-- Header -->
+    <!-- Header: white wordmark, so it sits in a dark pill like the site's own nav -->
     <tr>
       <td align="left" class="px" style="padding:0 8px 18px 8px;">
-        <a href="{{site}}" style="text-decoration:none;">
-          <img src="{{site}}/media/image-01.png" width="120" alt="CURO Verse" style="display:block;width:120px;height:auto;border:0;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;">
-        </a>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td bgcolor="#1d1a45" style="background-color:#1d1a45;border-radius:999px;padding:10px 20px;">
+            <a href="{{site}}" style="text-decoration:none;">
+              <img src="{{site}}/media/image-01.png" width="120" alt="CURO Verse" style="display:block;width:120px;height:auto;border:0;color:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;">
+            </a>
+          </td>
+        </tr></table>
       </td>
     </tr>
 
     <!-- Colour strip -->
     <tr>
-      <td style="background-color:#100e2c;border-radius:20px 20px 0 0;font-size:0;line-height:0;overflow:hidden;">
+      <td style="background-color:#ffffff;border-radius:20px 20px 0 0;font-size:0;line-height:0;overflow:hidden;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
           <td width="25%" height="4" bgcolor="#23d3be" style="height:4px;line-height:4px;font-size:4px;">&nbsp;</td>
           <td width="25%" height="4" bgcolor="#c15cff" style="height:4px;line-height:4px;font-size:4px;">&nbsp;</td>
@@ -48,28 +52,28 @@
 
     <!-- Card -->
     <tr>
-      <td class="px" style="background-color:#100e2c;padding:34px 44px 30px 44px;font-family:'Instrument Sans','Inter',Helvetica,Arial,sans-serif;">
+      <td class="px" style="background-color:#ffffff;padding:34px 44px 30px 44px;font-family:'Instrument Sans','Inter',Helvetica,Arial,sans-serif;">
 
-        <p style="margin:0 0 12px 0;font-size:12px;line-height:16px;letter-spacing:2.4px;text-transform:uppercase;color:#a98bff;font-weight:600;">
+        <p style="margin:0 0 12px 0;font-size:12px;line-height:16px;letter-spacing:2.4px;text-transform:uppercase;color:#6a3df2;font-weight:600;">
           New waitlist signup
         </p>
 
-        <p class="em" style="margin:0 0 26px 0;font-size:26px;line-height:32px;font-weight:700;color:#ffffff;word-break:break-all;">
-          <a href="mailto:{{email}}" style="color:#ffffff;text-decoration:none;">{{email}}</a>
+        <p class="em" style="margin:0 0 26px 0;font-size:26px;line-height:32px;font-weight:700;color:#1d1b3f;word-break:break-all;">
+          <a href="mailto:{{email}}" style="color:#1d1b3f;text-decoration:none;">{{email}}</a>
         </p>
 
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #241f55;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e1e5f5;">
           <tr>
-            <td width="110" valign="top" style="padding:14px 0;font-size:13px;line-height:20px;color:#8a87b0;border-bottom:1px solid #241f55;">Signed up</td>
-            <td valign="top" style="padding:14px 0;font-size:14px;line-height:20px;color:#e4e2f6;border-bottom:1px solid #241f55;">{{time}}</td>
+            <td width="110" valign="top" style="padding:14px 0;font-size:13px;line-height:20px;color:#6b7094;border-bottom:1px solid #e1e5f5;">Signed up</td>
+            <td valign="top" style="padding:14px 0;font-size:14px;line-height:20px;color:#2b2f5c;border-bottom:1px solid #e1e5f5;">{{time}}</td>
           </tr>
           <tr>
-            <td width="110" valign="top" style="padding:14px 0;font-size:13px;line-height:20px;color:#8a87b0;border-bottom:1px solid #241f55;">Source</td>
-            <td valign="top" style="padding:14px 0;font-size:14px;line-height:20px;color:#e4e2f6;border-bottom:1px solid #241f55;">Bookings Coming Soon form</td>
+            <td width="110" valign="top" style="padding:14px 0;font-size:13px;line-height:20px;color:#6b7094;border-bottom:1px solid #e1e5f5;">Source</td>
+            <td valign="top" style="padding:14px 0;font-size:14px;line-height:20px;color:#2b2f5c;border-bottom:1px solid #e1e5f5;">Bookings Coming Soon form</td>
           </tr>
           <tr>
-            <td width="110" valign="top" style="padding:14px 0;font-size:13px;line-height:20px;color:#8a87b0;">Confirmation</td>
-            <td valign="top" style="padding:14px 0;font-size:14px;line-height:20px;color:#e4e2f6;">Sent to this address</td>
+            <td width="110" valign="top" style="padding:14px 0;font-size:13px;line-height:20px;color:#6b7094;">Confirmation</td>
+            <td valign="top" style="padding:14px 0;font-size:14px;line-height:20px;color:#2b2f5c;">Sent to this address</td>
           </tr>
         </table>
 
@@ -78,8 +82,8 @@
 
     <!-- Footer -->
     <tr>
-      <td class="px" style="background-color:#0b0a22;border-top:1px solid #241f55;border-radius:0 0 20px 20px;padding:18px 44px 22px 44px;font-family:'Instrument Sans','Inter',Helvetica,Arial,sans-serif;">
-        <p style="margin:0;font-size:12px;line-height:19px;color:#6f6c96;">
+      <td class="px" style="background-color:#f4f6fd;border-top:1px solid #e1e5f5;border-radius:0 0 20px 20px;padding:18px 44px 22px 44px;font-family:'Instrument Sans','Inter',Helvetica,Arial,sans-serif;">
+        <p style="margin:0;font-size:12px;line-height:19px;color:#8a8fb0;">
           Automatic notification from the CURO Verse website &middot; Gurugram
         </p>
       </td>

@@ -1,0 +1,261 @@
+---
+const worlds = [
+  ['holozoo', 'HoloZoo'],
+  ['immersive-arts', 'Immersive Arts'],
+  ['stem-lab', 'STEM Lab'],
+  ['sand-cafe', 'Sand Café'],
+];
+---
+<div class="reveal" id="waitlistReveal" hidden>
+  <div class="composition">
+    <div class="centre">
+      <div class="signature">
+        <img data-src="/media/cv-logo-full.png" width="700" height="610" alt="CUROVerse™" />
+      </div>
+      <div class="confirmation">
+        <h2 id="waitlistTitle" tabindex="-1" aria-describedby="waitlistNote">You’re on the list.</h2>
+        <p id="waitlistNote">We’ll email you when bookings open. <span>Choose a world to explore.</span></p>
+      </div>
+    </div>
+    {worlds.map(([file, name]) => (
+      <button class="world" type="button" data-world={file} aria-label={`Explore ${name}`}>
+        <img data-src={`/media/worlds/${file}.webp`} width="960" height="640" alt={name} />
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  :global(.cs-form.cxb.busy) { justify-content: center }
+  :global(.cs.revealed .cs-in),
+  :global(.cs.revealed .cs-zone) {
+    visibility: hidden;
+    transition: visibility 0s .65s;
+  }
+  :global(.cs.revealed .cs-msg) {
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  :global(html.show-reveal .nav) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .48s ease, visibility 0s .48s;
+  }
+  :global(.cs.revealed .cs-x) {
+    z-index: 6;
+    top: max(12px, env(safe-area-inset-top));
+    box-shadow: none;
+    border-color: #e4e8f0;
+    background: #fff;
+    transition: top .55s var(--ease), background .25s;
+  }
+  :global(.cs.revealed .cs-x:hover) { background: #f3f6fb; transform: none }
+  .reveal {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    background: #fff;
+    color: #0c2251;
+    text-align: center;
+    padding: max(32px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right))
+      max(32px, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
+    container-type: size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+  }
+  .reveal[hidden] { display: none }
+  .composition {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 1700px, 218cqh);
+    height: min(100%, 75cqw, 1040px);
+    grid-template-columns: 33% 34% 33%;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "wild       centre imagination"
+      "innovation centre discovery";
+  }
+  .centre {
+    grid-area: centre;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(12px, 3cqh, 32px);
+    width: 100%;
+  }
+  .reveal img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    pointer-events: none;
+  }
+  .signature {
+    position: relative;
+    z-index: 1;
+    width: min(84%, 51cqh, 430px);
+    background: radial-gradient(ellipse, #fff 48%, transparent 72%);
+  }
+  .confirmation { position: relative; z-index: 3 }
+  .confirmation h2 {
+    font: 400 clamp(1.5rem, min(3.6cqw, 8cqh), 3.75rem)/1.1 var(--display);
+    letter-spacing: -.05em;
+    margin: 0;
+    text-transform: none;
+    outline: none;
+  }
+  .confirmation p {
+    margin: clamp(8px, 1.6cqh, 16px) 0 0;
+    font: 400 clamp(.875rem, 1.25cqw, 1.125rem)/1.55 var(--font);
+    letter-spacing: -.012em;
+    color: #4a5c77;
+    text-wrap: balance;
+  }
+  .confirmation span { display: block }
+  .world {
+    position: relative;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    width: min(100%, 63cqh);
+    border-radius: 12px;
+  }
+  .world::before, .signature::before {
+    content: '';
+    position: absolute;
+    bottom: -4%;
+    left: 10%;
+    width: 80%;
+    height: 9%;
+    background: radial-gradient(ellipse, rgb(24 41 77 / .10), transparent 70%);
+    pointer-events: none;
+  }
+  [data-world="holozoo"] { grid-area: wild; --turn: 18deg; --tilt: -9deg; --travel: 1.48s }
+  [data-world="immersive-arts"] { grid-area: imagination; --turn: -18deg; --tilt: -9deg; --travel: 1.58s }
+  [data-world="stem-lab"] { grid-area: innovation; --turn: 18deg; --tilt: 9deg; --travel: 1.61s }
+  [data-world="sand-cafe"] { grid-area: discovery; --turn: -18deg; --tilt: 9deg; --travel: 1.52s }
+  .world:focus-visible, :global(.cs.revealed .cs-x:focus-visible) {
+    outline: 2px solid #4257bf;
+    outline-offset: 3px;
+  }
+
+  /* Keep the same corners in portrait, with a full-width centre between the pairs. */
+  @media (max-aspect-ratio: 6/5) {
+    .reveal {
+      padding-top: calc(max(12px, env(safe-area-inset-top)) + 50px);
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      padding-inline: 1vw;
+    }
+    .composition {
+      width: min(100%, 86cqh, 970px);
+      height: min(100%, 176cqw, 1160px);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas:
+        "wild       imagination"
+        "centre     centre"
+        "innovation discovery";
+    }
+    .centre { gap: clamp(8px, 1.5cqh, 18px) }
+    .signature { width: min(52cqw, 26cqh, 310px) }
+    .confirmation h2 { font-size: clamp(1.6rem, min(8.2cqw, 5.8cqh), 3rem) }
+    .confirmation p { font-size: clamp(.82rem, 3.5cqw, 1rem); margin-top: 6px }
+    .world { width: min(100%, 35cqh) }
+  }
+  @media (max-height: 520px) {
+    .confirmation p { font-size: .75rem; line-height: 1.4; margin-top: 5px }
+    .confirmation h2 { font-size: clamp(1.2rem, 4cqw, 1.65rem) }
+    .centre { gap: 8px }
+  }
+  @media (max-height: 520px) and (aspect-ratio > 6/5) {
+    .reveal { padding: 14px max(7vw, 48px) }
+    .signature { width: min(75%, 46cqh) }
+  }
+
+  /* The light starts on the loader, then the camera pulls back from the mark. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cinematic { animation: whiteIn .6s ease }
+    .cinematic::before {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      left: var(--light-x);
+      top: var(--light-y);
+      width: 84vmax;
+      aspect-ratio: 1;
+      background: radial-gradient(circle, #fff 12%, rgb(255 255 255 / .8) 28%, transparent 68%);
+      opacity: 0;
+      animation: bloom .65s ease-out;
+    }
+    .cinematic .signature {
+      animation: pullBack 1.52s cubic-bezier(.21,.7,.22,1) .5s backwards,
+        focusIn .85s ease-out .5s backwards;
+    }
+
+    /* All four start together. Separate travel and focus curves let them
+       sharpen as they clear the foreground logo. */
+    .cinematic .world {
+      animation: fanOut var(--travel) cubic-bezier(.28,.68,.2,1) 1.18s backwards;
+    }
+    .cinematic .world img { animation: focusIn .82s ease-out 1.26s backwards }
+    .cinematic .world::before { animation: ground .85s ease-out 1.92s backwards }
+
+    /* One continuous reflection across the artwork, below the type. White
+       over the white background leaves only the logos catching the light. */
+    .cinematic .composition::after {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      inset: 0 auto 0 0;
+      width: 40%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent 12%, rgb(255 255 255 / .12) 40%,
+        rgb(255 255 255 / .4) 50%, rgb(255 255 255 / .09) 59%, transparent 88%);
+      opacity: 0;
+      animation: reflection 1.16s cubic-bezier(.33,0,.45,1) 2.76s;
+    }
+    .cinematic .confirmation { animation: copyIn 1s var(--ease) 3s backwards }
+    .world img { transition: transform .45s var(--ease) }
+    .world:is(:hover,:focus-visible) img { transform: translateY(-3px) scale(1.035) }
+  }
+  @keyframes whiteIn { from { background-color: transparent } to { background-color: #fff } }
+  @keyframes bloom {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.08) }
+    30% { opacity: 1 }
+    to { opacity: 0; transform: translate(-50%, -50%) scale(1.3) }
+  }
+  @keyframes pullBack {
+    from { transform: translateY(var(--lift)) scale(1.62) }
+    to { transform: none }
+  }
+  @keyframes focusIn {
+    from { opacity: 0; filter: blur(10px) brightness(1.18) }
+    to { opacity: 1; filter: none }
+  }
+  @keyframes fanOut {
+    from {
+      visibility: hidden;
+      transform: translate(var(--from-x), var(--from-y)) perspective(950px)
+        rotateY(var(--turn)) rotateX(var(--tilt)) scale(.46);
+    }
+    to { visibility: visible; transform: none }
+  }
+  @keyframes ground { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes reflection {
+    from { opacity: 0; transform: translateX(-150%) skewX(-12deg) }
+    18%, 82% { opacity: 1 }
+    to { opacity: 0; transform: translateX(300%) skewX(-12deg) }
+  }
+  @keyframes copyIn {
+    from { opacity: 0; filter: blur(7px); transform: translateY(9px) }
+    to { opacity: 1; filter: none; transform: none }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.cs.revealed .cs-x), :global(html.show-reveal .nav) { transition: none }
+  }
+</style>

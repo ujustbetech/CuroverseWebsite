@@ -313,6 +313,7 @@
         height: 42px;
         width: 42px;
         padding: 0;
+        gap: 0;
         justify-content: center;
         font-size: 0
       }
@@ -4960,11 +4961,6 @@
       }
     }
 
-    /* the brand is always written "CURO Verse", even inside upper-case labels and headings */
-    .brand {
-      text-transform: none
-    }
-
     /* the living Planet Wild globe rides the single orbit */
     .cs .bs-pl.gl {
       width: 190px;
@@ -5006,3 +5002,212 @@
         margin: -70px 0 0 -70px
       }
     }
+
+    /* ===== after joining the waiting list: the centre logo, with the four worlds (full artwork) in a row beneath it. No motion. ===== */
+    .cs .bs-stage.row {
+      width: min(1000px, 94vw);
+      height: min(460px, 52vh)
+    }
+
+    .cs .cs-form.bs.done .bs-stage.row .bs-core {
+      left: 50%;
+      top: 23%;
+      width: clamp(120px, 23vh, 200px);
+      height: clamp(120px, 23vh, 200px);
+      margin: 0;
+      translate: -50% -50%;
+      opacity: 0;
+      animation: csBsPop .7s cubic-bezier(.2, .9, .25, 1.15) .15s forwards
+    }
+
+    .cs .cs-form .bs-stage.row button.bs-pl {
+      left: var(--x);
+      top: 67%;
+      width: min(26.5%, 285px);
+      height: auto;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      border-radius: 14px;
+      opacity: 0;
+      animation: bsWorldOut 1s cubic-bezier(.2, .85, .25, 1) calc(.45s + var(--n) * .12s) forwards
+    }
+
+    @keyframes bsWorldOut {
+      from { opacity: 0; translate: var(--dx, 0) var(--dy, 0); scale: .15 }
+      35% { opacity: 1 }
+      to { opacity: 1; translate: 0 0; scale: 1 }
+    }
+
+    .cs .bs-stage.row .bs-pl img,
+    .cs .cs-form.done .bs-stage.row .bs-pl img {
+      height: auto;
+      aspect-ratio: 3 / 2;
+      animation: none;
+      filter: none;
+      transition: transform .2s
+    }
+
+    .cs .bs-stage.row .bs-pl:hover img,
+    .cs .bs-stage.row .bs-pl:focus-visible img {
+      transform: scale(1.05);
+      filter: none
+    }
+
+    @media (max-width: 600px) {
+      /* phones: logo on top, the four worlds in a 2 x 2 grid so each one is big enough to read and tap */
+      .cs .bs-stage.row { width: 96vw; height: min(500px, 58vh) }
+      .cs .cs-form.bs.done .bs-stage.row .bs-core { top: 15%; width: clamp(96px, 16vh, 140px); height: clamp(96px, 16vh, 140px) }
+      .cs .cs-form .bs-stage.row button.bs-pl { width: 47% }
+      .cs .cs-form .bs-stage.row button.bs-pl:nth-child(2) { left: 25%; top: 41% }
+      .cs .cs-form .bs-stage.row button.bs-pl:nth-child(3) { left: 75%; top: 41% }
+      .cs .cs-form .bs-stage.row button.bs-pl:nth-child(4) { left: 25%; top: 75% }
+      .cs .cs-form .bs-stage.row button.bs-pl:nth-child(5) { left: 75%; top: 75% }
+      .cs.cx .cs-form.bs.done~.cs-msg { top: calc(var(--orbit-y) + min(285px, 33vh)) }
+    }
+
+    /* the robot and jellyfish step aside on every screen, so nothing sits over the worlds */
+    .cs.cx .cs-zone {
+      animation: none !important;
+      opacity: 0;
+      pointer-events: none
+    }
+
+    /* the heading and the sentence are held back while the film runs; the new heading arrives with the blast */
+    .cs.cx-hold .eyebrow,
+    .cs.cx-hold .cs-tw {
+      opacity: 0 !important;
+      animation: none !important;
+      transition: none !important
+    }
+
+    .cs.cx .cs-p {
+      opacity: 0 !important;
+      animation: none !important;
+      transition: none !important
+    }
+
+    .cs.cx-show .eyebrow,
+    .cs.cxf.cx-show .eyebrow {
+      animation: csTitleIn .9s cubic-bezier(.2, .8, .2, 1) backwards !important
+    }
+
+    /* the heading keeps its own mask sweep (csSweep) so the text is revealed, and fades and sharpens in on top of it */
+    .cs.cx-show .cs-tw,
+    .cs.cxf.cx-show .cs-tw {
+      animation: csTitleIn .9s cubic-bezier(.2, .8, .2, 1) backwards, csSweep 1.2s cubic-bezier(.4, .1, .2, 1) forwards !important
+    }
+
+    @keyframes csTitleIn {
+      from { opacity: 0; filter: blur(14px); scale: 1.12 }
+      to { opacity: 1; filter: blur(0); scale: 1 }
+    }
+
+    /* ===== fx=cosmos: on submit the field shrinks, in place, into a round loader; a failure stretches it back ===== */
+    .cs.open .cs-form.cxb {
+      margin-left: auto;
+      margin-right: auto;
+      overflow: hidden;
+      transition: width .5s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, opacity 1s ease var(--rd, .2s), transform 1.1s var(--ease) var(--rd, .2s), filter 1s ease var(--rd, .2s)
+    }
+
+    .cs-form.cxb.busy {
+      width: 62px;
+      gap: 0
+    }
+
+    .cs-form.cxb.busy input {
+      flex: 0 0 0;
+      width: 0;
+      min-width: 0;
+      padding: 0;
+      opacity: 0;
+      /* keep the autofill colour trick (see above) or the browser paints its grey autofill box while the field fades */
+      transition: opacity .15s, background-color 600000s 0s, color 600000s 0s
+    }
+
+    /* the film starts where the loader is: hide the old screen's parts until the blast */
+    .cs.cx-hold .cs-p,
+    .cs.cx-hold .cs-msg,
+    .cs.cx-hold .cs-zone {
+      opacity: 0 !important;
+      animation: none !important;
+      transition: none !important
+    }
+
+    .cs.cx.cx-show .cs-form~.cs-msg.ok {
+      animation-delay: .9s
+    }
+
+    /* the ring's border is part of its 22px size, so it sits dead centre in the round loader at any screen scale */
+    .cs-form.cxb.busy button::before {
+      box-sizing: border-box;
+      margin: -11px 0 0 -11px
+    }
+
+/* phones: the scene steps by swipe in script, so the browser must not also scroll it by itself (the two fought each other) */
+.swipe-steps .stage { touch-action: pinch-zoom }
+
+
+/* ===== from the updated design file: About section, footer contact, nav logo pulse ===== */
+.fcontact{margin-top:clamp(20px,2.4vw,28px)}
+.fcontact h4{font:600 .7rem var(--font);letter-spacing:.2em;text-transform:uppercase;color:#9ec3ff;margin:0 0 14px}
+.foot a.fphone{display:inline-flex;align-items:center;gap:14px;padding:7px 26px 7px 7px;border-radius:999px;color:#fff;font:600 clamp(1rem,1.3vw,1.15rem) var(--display);letter-spacing:.01em;background:linear-gradient(135deg,rgba(138,92,246,.38),rgba(47,107,255,.18));border:1px solid rgba(160,170,255,.4);box-shadow:0 14px 34px -14px rgba(122,92,240,.7),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .3s var(--ease),box-shadow .3s}
+.foot a.fphone:hover{transform:translateY(-2px);box-shadow:0 18px 40px -14px rgba(122,92,240,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+.fph-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8a7cff,#6d5cf0)}
+.fsoc{display:flex;gap:12px;margin-top:16px}
+.foot .fsoc a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);transition:background .25s,transform .25s var(--ease)}
+.foot .fsoc a:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.foot .fsoc a.fli,.foot .fsoc a.fli:hover{background:none;border:0;border-radius:10px;overflow:hidden}
+/* ===== About section: rotating feature cards ===== */
+.im0{background-image:url('/media/about-1.jpg')}.im1{background-image:url('/media/about-2.jpg')}.im2{background-image:url('/media/about-3.jpg')}
+.after .sec.about{padding-top:var(--secpad);padding-bottom:var(--secpad)}
+.sec.about .sc-head{max-width:860px}
+.ab5{--g:clamp(12px,1.4vw,20px);position:relative;max-width:1180px;margin:clamp(32px,4.5vw,60px) auto 0;height:clamp(420px,40vw,540px)}
+.ac{position:absolute;overflow:hidden;isolation:isolate;border-radius:clamp(20px,2vw,28px);color:#fff;background:#d9d2c8;border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 50px -30px rgba(40,30,100,.45);cursor:pointer;outline-offset:3px;
+  transition:left .95s var(--ease),top .95s var(--ease),width .95s var(--ease),height .95s var(--ease)}
+.ac.s0{z-index:2;left:0;top:0;width:calc(66% - var(--g)/2);height:100%;cursor:default}
+.ac.s1{left:calc(66% + var(--g)/2);top:0;width:calc(34% - var(--g)/2);height:calc(50% - var(--g)/2)}
+.ac.s2{left:calc(66% + var(--g)/2);top:calc(50% + var(--g)/2);width:calc(34% - var(--g)/2);height:calc(50% - var(--g)/2)}
+.ac .bg{position:absolute;inset:0;z-index:-1;background-size:cover;background-repeat:no-repeat;background-position:var(--bp,50% 50%);transform:scale(1.07);transition:transform 1.8s var(--ease)}
+.ac.s0 .bg{transform:none}
+.ac:not(.s0):hover .bg{transform:scale(1.12)}
+/* small card: title only, soft blur at the bottom */
+.ac-sm{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:clamp(14px,1.6vw,22px);padding-top:56px;transition:opacity .4s ease .35s}
+.ac-sm::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(var(--t),0),rgba(var(--t),.6));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(180deg,transparent,#000 62%);mask-image:linear-gradient(180deg,transparent,#000 62%)}
+.ac-sm span{display:block;font:500 clamp(1rem,1.55vw,1.4rem)/1.2 var(--display);letter-spacing:-.01em;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.ac.s0 .ac-sm{opacity:0;pointer-events:none;transition:opacity .25s ease}
+/* big card: schools-style glass panel with title + body */
+.ac-lg{position:absolute;z-index:3;left:clamp(10px,1.2vw,16px);right:clamp(10px,1.2vw,16px);bottom:clamp(10px,1.2vw,16px);overflow:hidden;isolation:isolate;padding:clamp(18px,2.2vw,32px);border-radius:clamp(16px,1.6vw,22px);color:#fff;
+  background:linear-gradient(180deg,rgba(var(--t),.30),rgba(var(--t),.58));
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 20px 44px -22px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .3s ease,transform .4s var(--ease)}
+.ac-lg::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,0) 42%)}
+.ac.s0 .ac-lg{opacity:1;transform:none;pointer-events:auto;transition:opacity .6s ease .5s,transform .9s var(--ease) .5s}
+.ac-lg h3{margin:0;font:500 clamp(1.4rem,2.4vw,2.2rem)/1.1 var(--display);letter-spacing:-.02em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.ac-lg p{margin:12px 0 0;max-width:48ch;font:400 clamp(.86rem,1.02vw,.98rem)/1.6 var(--font);color:rgba(255,255,255,.95);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.ac-lg .bar{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.18)}
+.ac-lg .bar i{display:block;height:100%;background:rgba(255,255,255,.9);transform:scaleX(0);transform-origin:0 50%}
+.ab5.run .ac.s0 .bar i{animation:abfill 4s linear forwards}
+@keyframes abfill{to{transform:scaleX(1)}}
+.ac.c0{--t:120,68,28;--a:255,170,110;--b:255,214,150;--bp:42% 50%}
+.ac.c1{--t:74,84,38;--a:160,205,120;--b:240,215,150;--bp:44% 50%}
+.ac.c2{--t:112,70,32;--a:255,190,120;--b:215,165,115;--bp:40% 50%}
+@media(max-width:760px){
+  .ab5{height:clamp(560px,150vw,660px)}
+  .ac.s0{left:0;top:0;width:100%;height:calc(62% - var(--g)/2)}
+  .ac.s1{left:0;top:calc(62% + var(--g)/2);width:calc(50% - var(--g)/2);height:calc(38% - var(--g)/2)}
+  .ac.s2{left:calc(50% + var(--g)/2);top:calc(62% + var(--g)/2);width:calc(50% - var(--g)/2);height:calc(38% - var(--g)/2)}
+  .ac-lg{padding:16px 18px}
+  .ac-lg p{font-size:.84rem;line-height:1.5;margin-top:8px}
+  .ac-sm span{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){.ac,.ac .bg,.ac-lg,.ac-sm{transition-duration:.01s!important}.ab5.run .ac.s0 .bar i{animation:none}}
+
+/* nav logo: continuous breathing + soft glow in the Tickets-button purple */
+.nav-logo{animation:logoPill 3.6s ease-in-out infinite}
+.nav-logo img{transform-origin:50% 50%;animation:logoBeat 3.6s ease-in-out infinite,logoGlow 3.6s ease-in-out infinite;will-change:transform,filter}
+@keyframes logoBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(162,61,232,0))}50%{filter:drop-shadow(0 0 8px rgba(162,61,232,.75)) drop-shadow(0 0 16px rgba(91,59,240,.5))}}
+@keyframes logoPill{0%,100%{box-shadow:0 0 0 0 rgba(120,60,240,0)}50%{box-shadow:0 0 24px 2px rgba(120,60,240,.45)}}
+@media (prefers-reduced-motion:reduce){.nav-logo,.nav-logo img{animation:none}}
+

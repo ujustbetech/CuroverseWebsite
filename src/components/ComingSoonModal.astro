@@ -1,3 +1,7 @@
+---
+import Brand from './Brand.astro';
+import WaitlistReveal from './WaitlistReveal.astro';
+---
   <div class="cs" id="cs" role="dialog" aria-modal="true" aria-labelledby="csT" aria-hidden="true">
     <div class="cs-artw" aria-hidden="true">
       <div class="cs-art" id="csArt"
@@ -12,7 +16,7 @@
         <path d="M6 6l12 12M18 6L6 18" />
       </svg></button>
     <div class="cs-in">
-      <span class="eyebrow cs-r"><i></i><span class="brand">CURO Verse</span> &middot; Gurugram</span>
+      <span class="eyebrow cs-r"><i></i><Brand /> &middot; Gurugram</span>
       <div class="cs-tw">
         <h2 class="cs-t" id="csT" data-t="Bookings Coming Soon">Bookings Coming Soon</h2>
       </div>
@@ -35,4 +39,5 @@
     <div class="cs-zone cs-zb" aria-hidden="true">
       <div class="cs-pet cs-robot"><canvas id="csRobot" width="635" height="712"></canvas></div>
     </div>
+    <WaitlistReveal />
   </div>

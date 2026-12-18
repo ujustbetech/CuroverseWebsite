@@ -1,0 +1,25 @@
+---
+import Brand from './Brand.astro';
+---
+  <section class="sec about" id="about" aria-labelledby="abH">
+    <div class="sc-head"><span class="eyebrow"><i></i>About <Brand /></span>
+      <h2 id="abH">Building India&rsquo;s very own<br><b>experiential learning universe</b></h2>
+      <p class="lede">A science-led children&rsquo;s discovery centre, described as &ldquo;an IP-led experiential learning platform that unifies play, progress and purpose.&rdquo;</p></div>
+    <div class="ab5" id="ab5"><article class="ac c0 s0" role="button" tabindex="-1" aria-expanded="true" aria-label="A better place for kids"><div class="bg im0" aria-hidden="true"></div><div class="ac-sm"><span>A better place for kids</span></div><div class="ac-lg"><span class="bar"><i></i></span><h3>A better place for kids</h3><p>There&rsquo;s no good place to take kids, birthday parties burn money in an hour, and parents can&rsquo;t work or take a meeting while kids play.</p></div></article><article class="ac c1 s1" role="button" tabindex="0" aria-expanded="false" aria-label="3 hours of discovery and play"><div class="bg im1" aria-hidden="true"></div><div class="ac-sm"><span>3 hours of discovery and play</span></div><div class="ac-lg"><span class="bar"><i></i></span><h3>3 hours of discovery and play</h3><p><Brand /> gives kids about 3 hours of hands-on, science-led play, while parents relax or work at Sand Caf&eacute; and can still see their child.</p></div></article><article class="ac c2 s2" role="button" tabindex="0" aria-expanded="false" aria-label="A space designed around children"><div class="bg im2" aria-hidden="true"></div><div class="ac-sm"><span>A space designed around children</span></div><div class="ac-lg"><span class="bar"><i></i></span><h3>A space designed around children</h3><p>Entry is ticketed, and adults can&rsquo;t enter without a child.</p></div></article></div>
+  </section>
+
+<script is:inline>
+(function(){var box=document.getElementById('ab5');if(!box)return;
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,cs=[].slice.call(box.querySelectorAll('.ac')),order=[0,1,2],tm=null,vis=false,paused=false;
+  function paint(){order.forEach(function(ci,slot){var c=cs[ci];c.classList.remove('s0','s1','s2');c.classList.add('s'+slot);c.setAttribute('aria-expanded',slot===0);c.tabIndex=slot===0?-1:0})}
+  function rotateTo(ci){var k=order.indexOf(ci);if(k>0)order=order.slice(k).concat(order.slice(0,k))}
+  function stop(){clearTimeout(tm);box.classList.remove('run')}
+  function arm(){stop();if(rm||!vis||paused)return;void box.offsetWidth;box.classList.add('run');tm=setTimeout(function(){rotateTo(order[1]);paint();arm()},4000)}
+  cs.forEach(function(c,k){function pick(){if(order[0]===k)return;rotateTo(k);paint();arm()}
+    c.addEventListener('click',pick);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
+  box.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){paused=true;stop()}});
+  box.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){paused=false;arm()}});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;vis?arm():stop()})},{threshold:.4}).observe(box);else{vis=true;arm()}
+  paint();
+})();
+</script>

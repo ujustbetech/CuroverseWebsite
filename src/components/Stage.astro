@@ -1,25 +1,53 @@
+---
+import Brand from './Brand.astro';
+---
   <main class="scroll" id="top">
     <div class="stage" id="stage">
 
       <div class="hero-media" id="heroMedia">
         <video id="heroVid"
-          data-src="/media/video-01.mp4" data-src-m="/media/video-01-m.mp4"
+          data-src="/media/video-01.mp4" data-src-m="/media/video-01-m.mp4" data-src-hd="/media/video-01-hd.mp4"
           poster="/media/image-02.webp"
           autoplay muted loop playsinline preload="auto"></video>
         <script is:inline>(function(){var c=navigator.connection,w=innerWidth||document.documentElement.clientWidth||screen.width,m=w<=900||Math.min(screen.width,screen.height)<=600||!!(c&&c.saveData);window.__mobileMedia=m;var v=document.getElementById('heroVid');v.src=m?v.dataset.srcM:v.dataset.src})()</script>
+        <script is:inline>(function(){
+          /* Start with the light file, then upgrade to HD on fast networks. Swap happens at the loop restart so it looks like a normal cut. */
+          var v=document.getElementById('heroVid'),c=navigator.connection;
+          if(window.__mobileMedia||!v.dataset.srcHd)return;
+          if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
+          function go(){
+            var h=document.createElement('video');h.muted=true;h.preload='auto';h.src=v.dataset.srcHd;
+            h.addEventListener('canplaythrough',function(){
+              var last=v.currentTime,done=false;
+              function swap(t){
+                if(done)return;done=true;v.removeEventListener('timeupdate',tick);
+                var was=!v.paused;v.src=v.dataset.srcHd;
+                v.addEventListener('loadeddata',function(){try{v.currentTime=t}catch(e){}if(was)v.play().catch(function(){})},{once:true});
+              }
+              function tick(){if(v.currentTime<last-1)swap(0);last=v.currentTime}
+              v.addEventListener('timeupdate',tick);
+              setTimeout(function(){swap(v.currentTime)},40000);
+            },{once:true});
+            h.load();
+          }
+          if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});
+        })()</script>
       </div>
 
       <div class="planets" id="planets" aria-hidden="true">
         <div class="shot active" data-i="0"><video muted playsinline preload="none"
             src="/media/video-02.mp4" data-src-m="/media/video-02-m.mp4"
+            data-src-hd="/media/video-02-hd.mp4"
             data-poster="/media/image-03.webp"></video>
         </div>
         <div class="shot" data-i="1"><video muted playsinline preload="none"
             src="/media/video-03.mp4" data-src-m="/media/video-03-m.mp4"
+            data-src-hd="/media/video-03-hd.mp4"
             data-poster="/media/image-04.webp"></video>
         </div>
         <div class="shot" data-i="2"><video muted playsinline preload="none"
             src="/media/video-04.mp4" data-src-m="/media/video-04-m.mp4"
+            data-src-hd="/media/video-04-hd.mp4"
             data-poster="/media/image-05.webp"></video>
         </div>
         <div class="shot" data-i="3"><video muted playsinline preload="none"
@@ -27,6 +55,27 @@
             data-poster="/media/image-06.webp"></video>
         </div>
       </div>
+      <script is:inline>(function(){
+        /* Planet shots: upgrade each to HD on fast desktop networks. Swap only while the shot is not playing (shots always restart from 0). */
+        var c=navigator.connection;
+        if(window.__mobileMedia)return;
+        if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
+        var list=[].slice.call(document.querySelectorAll('.shot video[data-src-hd]'));
+        function next(){
+          var v=list.shift();if(!v)return;
+          var h=document.createElement('video');h.muted=true;h.preload='auto';h.src=v.dataset.srcHd;
+          h.addEventListener('canplaythrough',function(){
+            var t=setInterval(function(){
+              var active=v.parentNode.classList.contains('active');
+              if(v.paused&&(!active||v.currentTime===0)){clearInterval(t);v.src=v.dataset.srcHd;next()}
+            },1500);
+          },{once:true});
+          h.addEventListener('error',next,{once:true});
+          h.load();
+        }
+        function go(){setTimeout(next,4000)}
+        if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});
+      })()</script>
       <audio id="mu0"
         src="/media/audio-01.mp3"
         loop preload="none"></audio>
@@ -185,7 +234,7 @@
           <section class="copy" data-i="3" aria-label="Planet Discovery">
             <h2>Planet Discovery</h2>
             <h3>Sand Cafe and Social Zone</h3>
-            <p>The heart of CURO Verse where families connect, kids explore, learn and make lifelong memories.</p>
+            <p>The heart of <Brand /> where families connect, kids explore, learn and make lifelong memories.</p>
             <ul class="feats">
               <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"
                   stroke-linejoin="round" aria-hidden="true">

@@ -1,3 +1,5 @@
+import { createWaitlistReveal } from './waitlist-reveal.js';
+
     (function () {
       var $ = function (s) { return document.querySelector(s) };
       var $$ = function (s) { return [].slice.call(document.querySelectorAll(s)) };
@@ -40,6 +42,15 @@
         shots.forEach(function (c) { c.classList.toggle('active', +c.dataset.i === i) });
         ptEls.concat(dotEls).forEach(function (b) { var on = +b.dataset.i === i; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current') });
         dim.style.setProperty('--tc', TINTS[i]);
+        /* phones: the planet buttons sit in a sideways row. Slide it so the active one is fully in view. */
+        (function () {
+          var b = ptEls[i], row = b && b.parentElement;
+          if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+          var pad = 16, l = b.offsetLeft, r = l + b.offsetWidth, v0 = row.scrollLeft, v1 = v0 + row.clientWidth, to = v0;
+          if (b.offsetParent !== row) { var rr = row.getBoundingClientRect(), br = b.getBoundingClientRect(); l = br.left - rr.left + v0; r = l + br.width }
+          if (l - pad < v0) to = Math.max(0, l - pad); else if (r + pad > v1) to = r + pad - row.clientWidth;
+          if (Math.abs(to - v0) > 1) row.scrollTo({ left: to, behavior: reduce || silent ? 'auto' : 'smooth' })
+        })();
         pvids.forEach(function (v, k) {
           if (k === i) { if (!silent) playV(v) }
           else { setTimeout(function () { if (v !== activeVid()) v.pause() }, 1400) }
@@ -140,6 +151,43 @@
       $('#prevP').addEventListener('click', function () { goTo(cur - 1) });
       $('#nextP').addEventListener('click', function () { goTo(cur + 1) });
       $('#cta').addEventListener('click', function () { goTo(0) });
+      /* Touch screens: one small swipe on the pinned scene moves straight to the next (or previous) world.
+         Native scrolling is switched off on the scene, so there is no dead stretch where the finger moves and nothing happens. */
+      if (!reduce && matchMedia('(pointer: coarse)').matches) (function () {
+        var busy = false, x0 = 0, y0 = 0, fired = false, one = false, anim = 0;
+        document.documentElement.classList.add('swipe-steps');
+        /* the last stop is the top of the next section, so there is no empty dark screen between Sand Cafe and it */
+        function stops() { var b = trackTop, m = trackMax, a = document.getElementById('after'); return [b, b + m * qFor(0), b + m * qFor(1), b + m * qFor(2), b + m * qFor(3), a ? a.getBoundingClientRect().top + (window.pageYOffset || 0) : b + scroller.offsetHeight] }
+        function tween(to) {
+          var from = window.pageYOffset || 0, t0 = 0, dur = Math.min(900, 520 + Math.abs(to - from) * .18);
+          busy = true; cancelAnimationFrame(anim);
+          function step(now) {
+            if (!t0) t0 = now; var u = clamp((now - t0) / dur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+            window.scrollTo(0, from + (to - from) * e);
+            if (u < 1) anim = requestAnimationFrame(step); else setTimeout(function () { busy = false }, 120)
+          }
+          anim = requestAnimationFrame(step)
+        }
+        function go(dir) {
+          var y = window.pageYOffset || 0, W = stops(), eps = trackMax * .02, k, to = null;
+          if (dir > 0) { for (k = 0; k < W.length; k++) if (W[k] > y + eps) { to = W[k]; break } if (to === null) to = y + window.innerHeight * .9 }
+          else { for (k = W.length - 1; k >= 0; k--) if (W[k] < y - eps) { to = W[k]; break } if (to === null) return }
+          /* tell the scene which world is coming up, so it starts changing at once (same hand-off the auto-advance uses) */
+          if (shown || to > trackTop) {
+            var f = clamp(((to - trackTop) / trackMax - T) / (Q1 - T)) * 4, n = clamp(Math.floor(f), 0, 3);
+            if (to - trackTop >= trackMax * (Q1 - .02) || (to - trackTop) / trackMax < T) n = cur;
+            if (n !== cur) { autoLock = true; clearTimeout(lockT); lockT = setTimeout(function () { autoLock = false }, 3500); setIdx(n) }
+          }
+          tween(to)
+        }
+        stage.addEventListener('touchstart', function (e) { one = e.touches.length === 1; fired = false; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
+        stage.addEventListener('touchmove', function (e) {
+          if (!one || csLock()) return; e.preventDefault();
+          if (fired || busy) return;
+          var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+          if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx) * 1.3) { fired = true; go(dy < 0 ? 1 : -1) }
+        }, { passive: false });
+      })();
       /* sound: browsers only allow it after a click/tap/key press, so the first one switches it on */
       var userChose = false;
       function setMuted(m) {
@@ -155,13 +203,7 @@
         }
       }
       snd.addEventListener('click', function (e) { e.stopPropagation(); userChose = true; setMuted(!muted) });
-      ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) {
-        addEventListener(ev, function once(e) {
-          if (e.target && e.target.closest && e.target.closest('#snd')) return;
-          removeEventListener(ev, once, true);
-          if (!userChose && muted) setMuted(false);
-        }, true);
-      });
+      /* sound stays off until the visitor presses the Sound button: no other click, tap or key press switches it on */
       var menu = $('#menu'), mb = $('#menuBtn');
       mb.addEventListener('click', function () { var o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)) });
       $$('.nav a').forEach(function (a) {
@@ -243,10 +285,33 @@
         });
         box.addEventListener('pointerleave', function () { el.classList.remove('live'); el.style.transform = '' });
       })();
+      /* ---- Touch screens: there is no mouse, so the three tilting images tilt as they scroll through the screen ---- */
+      (function () {
+        if (reduce || !matchMedia('(hover: none)').matches) return;
+        var items = [['famTilt', 'famTiltIn'], ['tilt', 'tiltIn'], ['scTilt', 'scTiltIn']].map(function (p) { var b = document.getElementById(p[0]), e = document.getElementById(p[1]); return b && e ? { box: b, el: e } : null }).filter(Boolean);
+        if (!items.length) return;
+        var raf = 0;
+        function upd() {
+          raf = 0; var vh = innerHeight;
+          items.forEach(function (it) {
+            var r = it.box.getBoundingClientRect(); if (r.bottom < -40 || r.top > vh + 40) return;
+            /* p: -1 when the image is just below the screen, 0 when it is centred, +1 when it has just left at the top */
+            var p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2)));
+            it.el.classList.add('live');
+            it.el.style.transform = 'rotateY(' + (p * -7).toFixed(2) + 'deg) rotateX(' + (p * 6).toFixed(2) + 'deg) translateZ(8px) scale(1.015)';
+            it.el.style.setProperty('--gx', (50 - p * 35).toFixed(1) + '%'); it.el.style.setProperty('--gy', (50 + p * 40).toFixed(1) + '%')
+          })
+        }
+        function q() { if (!raf) raf = requestAnimationFrame(upd) }
+        addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); upd()
+      })();
       /* ---- Coming soon overlay: opens from Tickets (nav, menu, panel) and the Gurugram button ---- */
       (function () {
         var cs = $('#cs'), form = $('#csForm'), em = $('#csEmail'), msg = $('#csMsg'), x = $('#csX'), last = null, html = document.documentElement; if (!cs) return;
-        var planet = $('#csPlanet'), fx = (function (q) { return ['planet', 'chars', 'confetti', 'all', 'moon', 'globe', 'doors', 'burst', 'cosmos'].indexOf(q) >= 0 ? q : 'cosmos' })(new URLSearchParams(location.search).get('fx')), cfEls = [], G = null, gLoading = false, theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+        var planet = $('#csPlanet'), fx = (function (q) { return ['planet', 'chars', 'confetti', 'all', 'moon', 'globe', 'doors', 'burst', 'cosmos'].indexOf(q) >= 0 ? q : 'reveal' })(new URLSearchParams(location.search).get('fx')), cfEls = [], G = null, gLoading = false, theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+        var session = 0, focusTimer, reveal = createWaitlistReveal(cs, function (n) {
+          close(); setIdx(n); setTimeout(function () { goTo(n) }, 180)
+        });
         /* the three.js globe is fetched in the background (idle time, or when the overlay opens), never on first paint */
         function loadGlobe() {
           if (fx !== 'globe' || gLoading) return; gLoading = true;
@@ -310,7 +375,8 @@
         /* "first through the doors": the pill splits into two glass doors that slide apart; light spills out and the CV mark rises through */
         /* all four worlds come through the doors, side by side in the footprint of the input; images are fetched when the overlay opens */
         var WORLDS = ['holozoo', 'immersive-arts', 'stem-lab', 'sand-cafe'];
-        function preloadWorlds() { loadCosmos(); if (fx === 'doors' || fx === 'burst' || fx === 'cosmos') WORLDS.forEach(function (w) { var i = new Image(); i.src = '/media/worlds/' + (fx !== 'doors' ? 'island-' : '') + w + '.webp' }) }
+        var WIMG = {};
+        function preloadWorlds() { loadCosmos(); if (fx === 'doors' || fx === 'burst' || fx === 'cosmos') WORLDS.forEach(function (w) { if (WIMG[w]) return; var i = WIMG[w] = new Image(); i.src = '/media/worlds/' + w + '.webp'; if (i.decode) i.decode().catch(function () {}) }) }
         function openDoors() {
           form.classList.add('dr');
           ['dr-door l', 'dr-door r', 'dr-light'].forEach(function (c) { var d = document.createElement('i'); d.className = c; d.setAttribute('aria-hidden', 'true'); form.appendChild(d) });
@@ -318,80 +384,28 @@
           WORLDS.forEach(function (w, n) { var m = document.createElement('img'); m.src = '/media/worlds/' + w + '.webp'; m.alt = ''; m.width = 270; m.height = 180; m.style.setProperty('--n', n); row.appendChild(m) });
           form.appendChild(row);
         }
-        /* the button collapses to the centre and bursts; the CV mark appears there as the sun and the four worlds orbit it.
-           Hovering or focusing pauses a world; selecting it opens the matching homepage scene. */
-        /* dev: a single orbit carrying the living Planet Wild globe (the other three worlds are parked for now) */
+        /* after the dark-hole film: the CV mark sits in the centre as the main logo, with the four worlds as supporting emblems below it.
+           Selecting a world closes the overlay and opens the matching homepage scene. */
         var ORB = [
-          { f: 'holozoo', name: 'Planet Wild', detail: 'Holozoo', g: '190,160,248', r: 400, T: 22, a0: .45, inc: 58, om0: 20, w: .10, globe: true }
+          { f: 'holozoo', name: 'Holozoo', planet: 'Planet Wild', tag: 'Explore · Learn · Grow', g: '35,211,190' },
+          { f: 'immersive-arts', name: 'Immersive Arts', planet: 'Planet Imagination', tag: 'Create · Imagine · Express', g: '193,92,255' },
+          { f: 'stem-lab', name: 'STEM Lab', planet: 'Planet Innovation', tag: 'Build · Experiment · Invent', g: '47,123,255' },
+          { f: 'sand-cafe', name: 'Sand Cafe', planet: 'Planet Discovery', tag: 'Relax · Reconnect · Refuel', g: '240,178,72' }
         ], orbitRaf = 0;
         function openBurst() {
           form.classList.add('bs');
-          var st = document.createElement('div'); st.className = 'bs-stage';
-          var svg = '<svg class="bs-orbits" aria-hidden="true">' + ORB.map(function () { return '<path pathLength="1" d=""/>' }).join('') + '</svg>';
-          var stars = ''; for (var i = 0; i < 22; i++) { var c = ['#7b8cff', '#b78bff', '#7de0ff', '#ff8cc0'][i % 4]; stars += '<b class="bs-star" style="left:' + (4 + Math.random() * 92).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--s:' + (2 + Math.random() * 2.4).toFixed(1) + 'px;--c:' + c + ';--d:' + (Math.random() * 1.2).toFixed(2) + 's"></b>' }
-          st.innerHTML = '<i class="bs-neb"></i>' + svg + stars + '<i class="bs-pulse" aria-hidden="true"></i><img class="bs-core" src="/media/cv-mark.png" alt="" width="64" height="64">';
-          var paths = [].slice.call(st.querySelectorAll('path')); paths.forEach(function (pt, n) { pt.style.setProperty('--g', ORB[n].g) });
-          var pls = ORB.map(function (o, n) {
-            var d = document.createElement('button'); d.type = 'button'; d.className = 'bs-pl em'; d.style.setProperty('--g', o.g); d.style.setProperty('--n', n); d.setAttribute('aria-label', 'Explore ' + o.name + ': ' + o.detail);
-            d.innerHTML = (o.globe ? '<span class="bs-gl"></span>' : '<img src="/media/worlds/' + o.f + '.webp" alt="" width="190" height="127">') + '<span class="bs-tag">' + o.name + '<small>' + o.detail + ' · Explore →</small></span>'; st.appendChild(d); return d
+          var st = document.createElement('div'); st.className = 'bs-stage row';
+          st.innerHTML = '<img class="bs-core" src="/media/cv-logo-full.png" alt="CUROVerse™" width="190" height="166">';
+          ORB.forEach(function (o, n) {
+            var d = document.createElement('button'); d.type = 'button'; d.className = 'bs-pl em'; d.style.setProperty('--n', n); d.style.setProperty('--x', (12.5 + n * 25) + '%'); d.setAttribute('aria-label', 'Explore ' + o.planet + ': ' + o.name + '. ' + o.tag);
+            d.innerHTML = '<img src="/media/worlds/' + o.f + '.webp" alt="" width="960" height="640">';
+            d.addEventListener('click', function () { close(); setIdx(n); setTimeout(function () { goTo(n) }, 180) });
+            st.appendChild(d)
           });
           form.appendChild(st);
-          pls.forEach(function (d, n) {
-            if (!ORB[n].globe) return;
-            var box = d.querySelector('.bs-gl'); d.classList.add('gl');
-            import('./livingglobe.js').then(function (m) { return m.createGlobe(box) }).then(function (gl) {
-              if (!gl) { d.classList.add('gl-off'); return }
-              if (!st.isConnected) { gl.destroy(); return }
-              gl.resize(); gl.start(); d.classList.add('gl-on'); st._gl = gl
-            }).catch(function () { d.classList.add('gl-off') })
-          });
-          /* all four orbits share one slightly tilted plane (the look you liked); each ellipse also rocks gently by a few degrees,
-             at its own pace and phase, so the system has a little rotation. Hovering a world freezes only that world and its orbit. */
-          var K = 1, KX = 1, stageW = 0, stageH = 0, RAD = Math.PI / 180, RY = .24;
-          function sizeOrbit() {
-            stageW = st.clientWidth; stageH = st.clientHeight;
-            var half = pls[0].offsetWidth / 2, rmax = Math.max.apply(null, ORB.map(function (o) { return o.r }));
-            /* the ellipse is sized on each axis on its own: as wide as the stage allows, as tall as the height allows */
-            KX = Math.min(2, (stageW - half * 2 - 20) / (rmax * 2));
-            K = Math.max(.3, Math.min(1.5, (stageH / 2 - half - 10) / (rmax * RY)));
-          }
-          sizeOrbit();
-          var coarse = window.matchMedia('(hover: none)').matches, tapT = 0, th = ORB.map(function (o) { return o.a0 }), tm = ORB.map(function (o, n) { return n * 2.2 }), held = ORB.map(function () { return false });
-          var t0 = performance.now(), last = t0;
-          function project(o, theta, tt, n) {
-            var phi = (-7 + 5 * Math.sin(tt * (.24 + n * .03) + n * 1.3)) * RAD, x = o.r * Math.cos(theta), y = o.r * RY * Math.sin(theta);
-            return { X: x * Math.cos(phi) - y * Math.sin(phi), Y: x * Math.sin(phi) + y * Math.cos(phi), Z: Math.sin(theta) }
-          }
-          function place(now, dt, still) {
-            ORB.forEach(function (o, n) {
-              if (!held[n] && !still) { th[n] += dt * 2 * Math.PI / o.T; tm[n] += dt }
-              var u = still ? 1 : Math.min(1, Math.max(0, (now - t0 - 350 - n * 130) / 850)), e = 1 - Math.pow(1 - u, 3);
-              var q = project(o, th[n], tm[n], n), d01 = (q.Z + 1) / 2, sc = (.74 + .38 * d01) * (.3 + .7 * e) * (K < 1 ? .85 : 1), el = pls[n];
-              var bob = still ? 0 : Math.sin(tm[n] * 2 + n * 1.7) * 5;
-              el.style.transform = 'translate(' + (q.X * KX * e).toFixed(1) + 'px,' + (q.Y * K * e + bob * e).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
-              el.style.opacity = (e * (.62 + .38 * d01)).toFixed(3); el.style.zIndex = q.Z > 0 ? 3 : 1;
-              var dstr = '', j, pp; for (j = 0; j <= 72; j++) { pp = project(o, j / 72 * 2 * Math.PI, tm[n], n); dstr += (j ? 'L' : 'M') + (stageW / 2 + pp.X * KX).toFixed(1) + ' ' + (stageH / 2 + pp.Y * K).toFixed(1) }
-              paths[n].setAttribute('d', dstr);
-            });
-          }
-          function loop(now) { if (stageW !== st.clientWidth || stageH !== st.clientHeight) sizeOrbit(); place(now, Math.min(.05, (now - last) / 1000), false); last = now; orbitRaf = requestAnimationFrame(loop) }
-          pls.forEach(function (el, n) {
-            function hold(on) { held[n] = on; el.classList.toggle('hot', on); paths[n].classList.toggle('hot', on) }
-            el.addEventListener('pointerenter', function () { hold(true) });
-            el.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hold(false) });
-            el.addEventListener('focus', function () { hold(true) });
-            el.addEventListener('blur', function () { hold(false) });
-            el.addEventListener('click', function () {
-              /* touch has no hover: the first tap shows the world's name, the second tap goes there */
-              if (coarse && !el.classList.contains('tapped')) {
-                pls.forEach(function (o) { o.classList.remove('tapped') }); el.classList.add('tapped'); hold(true);
-                clearTimeout(tapT); tapT = setTimeout(function () { el.classList.remove('tapped'); hold(false) }, 3500); return
-              }
-              clearTimeout(tapT); close(); setIdx(n); setTimeout(function () { goTo(n) }, 180)
-            });
-          });
-          cancelAnimationFrame(orbitRaf);
-          if (reduce) place(t0, 0, true); else orbitRaf = requestAnimationFrame(loop);
+          /* each world starts at the centre (where the blast was) and travels out to its place in the row */
+          var sw = st.clientWidth, sh = st.clientHeight;
+          [].forEach.call(st.querySelectorAll('.bs-pl'), function (d, n) { d.style.setProperty('--dx', (sw * (.5 - (12.5 + n * 25) / 100)).toFixed(0) + 'px'); d.style.setProperty('--dy', (sh * (.27 - (sh > 0 && window.innerWidth <= 600 ? (n < 2 ? .41 : .75) : .67))).toFixed(0) + 'px') });
         }
         /* fx=cosmos: a full-page canvas film (pill -> sphere -> black hole -> blast -> sun); the universe above is built to land on the blast */
         var CX = null, cxLoading = false, burstOnBlast = null;
@@ -409,21 +423,27 @@
           }, 500)
         }
         function resetTitle() { clearTimeout(swT); if (swOut) { swOut.cancel(); swOut = null } if (ttl) { putTitle(ttl0); ttl.removeAttribute('aria-live') } }
+        function revealTitle() { putTitle(WELCOME); cs.classList.remove('cx-hold'); cs.classList.add('cx-show') }
+        var COSMOS_MSG = "We'll email you when bookings open. Choose a world to explore.";
         function openCosmos() {
-          /* measure the pill where it is, then switch to the final layout so the blast happens exactly where the universe will sit */
-          var r0 = form.getBoundingClientRect(), field = em.getBoundingClientRect();
-          cs.classList.add('cx'); form.classList.add('cx', 'bs');
-          if (!CX) { openBurst(); swapTitle(); return }
+          /* The field has already shrunk into a round loader, in place. The film starts right there: the loader becomes the black hole.
+             The heading, sentence and robot are hidden at once (so the heading's jump in size is never seen).
+             Only at the blast does the page switch to the final layout and the new screen come out. */
           var r = form.getBoundingClientRect();
+          cs.classList.add('cx-hold'); form.classList.add('cx');
+          function finish() {
+            cs.classList.add('cx'); form.classList.remove('busy', 'cxb'); form.classList.add('bs', 'done');
+            msg.className = 'cs-msg ok'; msg.textContent = COSMOS_MSG
+          }
+          if (!CX) { cs.classList.remove('cx-hold'); finish(); openBurst(); swapTitle(); return }
           burstOnBlast = function () {
             burstOnBlast = null;
-            if (cs.classList.contains('open')) openBurst();
+            if (cs.classList.contains('open')) { finish(); openBurst(); revealTitle() }
           };
           cs.addEventListener('cx:blast', burstOnBlast, { once: true });
-          CX.play(r.left + r.width / 2, r.top + r.height / 2, r.width, r.height, reduce, new URLSearchParams(location.search).get('bg') === 'dark', { x: field.left + field.width * .38, y: field.top + field.height / 2 }, { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, w: r0.width, h: r0.height });
-          if (reduce) swapTitle(); else swT = setTimeout(swapTitle, 1500);
+          CX.play(r.left + r.width / 2, r.top + r.height / 2, r.width, r.height, reduce, new URLSearchParams(location.search).get('bg') === 'dark', null, null, null);
         }
-        function closeDoors() { if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null } resetTitle(); if (CX) CX.stop(); cs.classList.remove('cx', 'cxf'); form.classList.remove('cx'); cancelAnimationFrame(orbitRaf); form.classList.remove('dr', 'bs'); [].slice.call(form.querySelectorAll('.dr-door,.dr-light,.dr-worlds,.bs-stage')).forEach(function (e) { if (e._gl) e._gl.destroy(); e.remove() }) }
+        function closeDoors() { if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null } resetTitle(); if (CX) CX.stop(); cs.classList.remove('cx', 'cxf', 'cx-hold', 'cx-show'); form.classList.remove('cx'); cancelAnimationFrame(orbitRaf); form.classList.remove('dr', 'bs'); [].slice.call(form.querySelectorAll('.dr-door,.dr-light,.dr-worlds,.bs-stage')).forEach(function (e) { if (e._gl) e._gl.destroy(); e.remove() }) }
         function moonPop() {
           /* globe: no celebration. The pill melts into a glass disc and the globe appears in it, centred. */
           if (fx === 'globe') { if (G && form.classList.contains('g3')) { G.show(form); G.pop() } else form.classList.add('pop'); return }
@@ -451,12 +471,29 @@
           anim.onfinish = function () { clearInterval(tick); tok.remove(); if (fx === 'chars') cheer(ex, ey); else { landed(); if (fx === 'all') { spark(ex, ey); cheer(ex, ey, true); burst(ex, ey) } } };
         }
         function open() {
+          session++;
+          if (fx === 'reveal') { reveal.reset(); reveal.preload() }
           warmArt(); last = document.activeElement; cs.setAttribute('aria-hidden', 'false'); html.classList.add('cs-lock');
-          if (G) G.hide(); loadGlobe(); preloadWorlds(); closeDoors(); form.classList.remove('done', 'busy', 'shake', 'fly', 'pop', 'moon', 'globe', 'g3'); cs.classList.remove('cheer-r', 'cheer-j'); planet.className = 'cs-planet'; cfEls.forEach(function (e) { e.remove() }); cfEls = []; msg.textContent = ''; msg.className = 'cs-msg'; form.querySelector('button[type="submit"]').disabled = false;
+          if (G) G.hide(); loadGlobe(); preloadWorlds(); closeDoors(); form.classList.remove('cxb', 'done', 'busy', 'shake', 'fly', 'pop', 'moon', 'globe', 'g3'); cs.classList.remove('cheer-r', 'cheer-j'); planet.className = 'cs-planet'; cfEls.forEach(function (e) { e.remove() }); cfEls = []; msg.textContent = ''; msg.className = 'cs-msg'; form.querySelector('button[type="submit"]').disabled = false;
           cs.classList.remove('open'); void cs.offsetWidth; cs.classList.add('open');
-          setTimeout(function () { try { em.focus({ preventScroll: true }) } catch (e) { } }, reduce ? 50 : 2400)
+          focusTimer = setTimeout(function () { try { em.focus({ preventScroll: true }) } catch (e) { } }, reduce ? 50 : 2400)
         }
-        function close() { if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null } setTimeout(function () { if (!cs.classList.contains('open')) { cancelAnimationFrame(orbitRaf); if (CX) CX.stop() } }, 900); cs.classList.remove('open'); cs.setAttribute('aria-hidden', 'true'); html.classList.remove('cs-lock'); if (last && last.focus) try { last.focus({ preventScroll: true }) } catch (e) { } }
+        function close() {
+          session++;
+          clearTimeout(focusTimer);
+          if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null }
+          setTimeout(function () {
+            if (!cs.classList.contains('open')) {
+              cancelAnimationFrame(orbitRaf);
+              if (CX) CX.stop();
+              if (fx === 'reveal') reveal.reset()
+            }
+          }, 750);
+          cs.classList.remove('open');
+          cs.setAttribute('aria-hidden', 'true');
+          html.classList.remove('cs-lock', 'show-reveal');
+          if (last && last.focus) try { last.focus({ preventScroll: true }) } catch (e) { }
+        }
         document.addEventListener('click', function (e) {
           var t = e.target.closest && e.target.closest('a[href="#tickets"],#gurJoin'); if (!t || cs.contains(t)) return;
           e.preventDefault(); e.stopPropagation(); if (cs.classList.contains('open')) return; var m = $('#menu'), mb = $('#menuBtn'); if (m) m.classList.remove('open'); if (mb) mb.setAttribute('aria-expanded', 'false'); open()
@@ -465,7 +502,7 @@
         cs.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') { close(); return }
           if (e.key === 'Tab') {
-            var f = [].slice.call(cs.querySelectorAll('button,input')).filter(function (n) { return !n.disabled && n.tabIndex !== -1 && n.getClientRects().length }); if (!f.length) return;
+            var f = [].slice.call(cs.querySelectorAll('button,input')).filter(function (n) { return !n.disabled && !n.closest('[inert]') && n.tabIndex !== -1 && n.getClientRects().length }); if (!f.length) return;
             var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
           }
         });
@@ -473,8 +510,12 @@
           e.preventDefault(); var v = em.value.trim();
           if (!v || !em.checkValidity()) { msg.className = 'cs-msg err'; msg.textContent = 'Please enter a valid email address.'; em.focus(); return }
           var btn = form.querySelector('button[type="submit"]'); if (btn.disabled) return;
-          btn.disabled = true; form.classList.toggle('moon', fx === 'moon'); form.classList.toggle('globe', fx === 'globe' && !G); form.classList.toggle('g3', fx === 'globe' && !!G);  form.classList.add('busy'); if (fx === 'planet' || fx === 'all') { placePlanet(); planet.classList.add('on') } var t0 = Date.now(); msg.className = 'cs-msg'; msg.textContent = 'Sending…';
-          function settle(fn) { setTimeout(fn, Math.max(0, 800 - (Date.now() - t0))) }
+          clearTimeout(focusTimer);
+          var submittedIn = session;
+          btn.disabled = true; form.classList.toggle('cxb', fx === 'cosmos' || fx === 'reveal'); form.classList.toggle('moon', fx === 'moon'); form.classList.toggle('globe', fx === 'globe' && !G); form.classList.toggle('g3', fx === 'globe' && !!G);  form.classList.add('busy'); if (fx === 'planet' || fx === 'all') { placePlanet(); planet.classList.add('on') } var t0 = Date.now(); msg.className = 'cs-msg'; msg.textContent = 'Sending…';
+          function settle(fn) {
+            setTimeout(function () { if (session === submittedIn) fn() }, Math.max(0, 800 - (Date.now() - t0)))
+          }
           function fail(t) { settle(function () { planet.classList.remove('on'); if (G) G.hide(); form.classList.remove('busy', 'shake', 'g3'); void form.offsetWidth; form.classList.add('shake'); setTimeout(function () { form.classList.remove('shake') }, 600); msg.className = 'cs-msg err'; msg.textContent = t; btn.disabled = false }) }
           var fd = new FormData(form);
           fetch('/waitlist.php', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
@@ -482,7 +523,22 @@
             .then(function (res) {
               if (res.j && res.j.ok) {
                 settle(function () {
-                  form.classList.remove('busy'); form.classList.add('done'); if (fx === 'doors') openDoors(); else if (fx === 'burst') openBurst(); else if (fx === 'cosmos') openCosmos(); else if (fx !== 'moon' && fx !== 'globe') form.classList.add('fly'); if (fx === 'doors' || fx === 'burst' || fx === 'cosmos') { } else if (reduce) { if (fx === 'planet' || fx === 'all') landed() } else setTimeout(fx === 'moon' || fx === 'globe' ? moonPop : fx === 'confetti' ? burst : launch, fx === 'globe' ? 650 : fx === 'moon' ? 900 : 850); msg.className = 'cs-msg ok'; msg.textContent = fx === 'cosmos' || fx === 'burst' ? "We'll email you when bookings open. Choose a world to explore." : "You're in. We'll write to you when the doors open.";
+                  if (fx === 'reveal') {
+                    reveal.show()
+                  } else if (fx === 'cosmos') {
+                    openCosmos()
+                  } else {
+                    form.classList.remove('busy'); form.classList.add('done');
+                    if (fx === 'doors') openDoors();
+                    else if (fx === 'burst') openBurst();
+                    else {
+                      if (fx !== 'moon' && fx !== 'globe') form.classList.add('fly');
+                      if (reduce) { if (fx === 'planet' || fx === 'all') landed() }
+                      else setTimeout(fx === 'moon' || fx === 'globe' ? moonPop : fx === 'confetti' ? burst : launch, fx === 'globe' ? 650 : fx === 'moon' ? 900 : 850)
+                    }
+                    msg.className = 'cs-msg ok';
+                    msg.textContent = fx === 'burst' ? COSMOS_MSG : "You're in. We'll write to you when the doors open."
+                  }
                   document.dispatchEvent(new CustomEvent('curo:waitlist', { detail: { email: v } }));
                 });
               } else fail((res.j && res.j.error) || 'Something went wrong. Please try again.');

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Stage from '../components/Stage.astro';
+import About from '../components/About.astro';
 import Programs from '../components/Programs.astro';
 import Families from '../components/Families.astro';
 import Schools from '../components/Schools.astro';
@@ -9,12 +10,13 @@ import Gurugram from '../components/Gurugram.astro';
 import Footer from '../components/Footer.astro';
 import ComingSoonModal from '../components/ComingSoonModal.astro';
 ---
-<Base title="CURO Verse">
+<Base title="CUROVerse™">
   <link slot="head" rel="preload" as="image" href="/media/image-02.webp" fetchpriority="high" />
   <Nav />
   <Stage />
   <div class="after" id="after">
     <div class="sparks" id="sparks" aria-hidden="true"></div>
+    <About />
     <Programs />
     <Families />
     <Schools />
