@@ -4561,18 +4561,106 @@
 
 
 /* ===== from the updated design file: About section, footer contact, nav logo pulse ===== */
-.fcontact{margin-top:clamp(20px,2.4vw,28px)}
-.fcontact h4{font:600 .7rem var(--font);letter-spacing:.2em;text-transform:uppercase;color:#9ec3ff;margin:0 0 14px}
-.foot a.fphone{display:inline-flex;align-items:center;gap:14px;padding:7px 26px 7px 7px;border-radius:999px;color:#fff;font:600 clamp(1rem,1.3vw,1.15rem) var(--display);letter-spacing:.01em;background:linear-gradient(135deg,rgba(138,92,246,.38),rgba(47,107,255,.18));border:1px solid rgba(160,170,255,.4);box-shadow:0 14px 34px -14px rgba(122,92,240,.7),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .3s var(--ease),box-shadow .3s}
-.foot a.fphone:hover{transform:translateY(-2px);box-shadow:0 18px 40px -14px rgba(122,92,240,.9),inset 0 1px 0 rgba(255,255,255,.25)}
-.fph-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8a7cff,#6d5cf0)}
-.fsoc{display:flex;gap:12px;margin-top:16px}
-.foot .fsoc a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);transition:background .25s,transform .25s var(--ease)}
-.foot .fsoc a:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
-.foot .fsoc a.fli,.foot .fsoc a.fli:hover{background:none;border:0;border-radius:10px;overflow:hidden}
+.fcontact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  width: 18rem;
+  max-width: 100%;
+  margin-top: clamp(20px, 2.4vw, 28px);
+}
+.fcontact h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 600 .7rem var(--font);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #9ec3ff;
+}
+.foot .fcontact a[href^="tel:"] {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 26px 7px 7px;
+  border-radius: 999px;
+  color: #fff;
+  font: 600 clamp(1rem, 1.3vw, 1.15rem) var(--display);
+  letter-spacing: .01em;
+  background: linear-gradient(135deg, rgba(138,92,246,.38), rgba(47,107,255,.18));
+  border: 1px solid rgba(160,170,255,.4);
+  box-shadow: 0 14px 34px -14px rgba(122,92,240,.7), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .3s var(--ease), box-shadow .3s;
+}
+.foot .fcontact a[href^="tel:"]:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -14px rgba(122,92,240,.9), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.fcontact .contact-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8a7cff, #6d5cf0);
+}
+.foot .social-profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: #fff;
+  font: 600 .9rem var(--display);
+  transition: background .2s, border-color .2s;
+}
+.social-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.instagram .social-icon {
+  border-radius: 7px;
+  background: radial-gradient(circle at 25% 105%, #ffdc80 4%, #ff7a22 27%, #f52168 54%, #bd22aa 72%, #515bd4 98%);
+}
+.linkedin .social-icon {
+  border-radius: 4px;
+  background: #0a66c2;
+}
+.foot .social-profile:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 10%);
+  border-color: rgb(255 255 255 / 42%);
+}
+.profile-name {
+  position: absolute;
+  top: 100%;
+  padding-top: 7px;
+  font: 500 .75rem/1.35 var(--font);
+  color: #c9d5f6;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.instagram .profile-name { left: 0 }
+.linkedin .profile-name { right: 0 }
+.social-profile:is(:hover, :focus-visible) .profile-name { opacity: 1 }
+@media (hover: none) {
+  .fcontact { padding-bottom: 2.5rem }
+  .social-profile .profile-name {
+    width: 100%;
+    text-align: center;
+    white-space: normal;
+    opacity: 1;
+  }
+}
 /* ===== About section: rotating feature cards ===== */
 .im0{background-image:url('/media/about-1.jpg')}.im1{background-image:url('/media/about-2.jpg')}
-.im2{background-image:url('/media/about-3-CUROVerse.png');transform-origin:right center}
+.im2{background-image:url('/media/about-3-CURO-Verse.png');transform-origin:right center}
 .after .sec.about{padding-top:var(--secpad);padding-bottom:var(--secpad)}
 .sec.about .sc-head{max-width:860px}
 .ab5{--g:clamp(12px,1.4vw,20px);position:relative;max-width:1180px;margin:clamp(32px,4.5vw,60px) auto 0;height:clamp(420px,40vw,540px)}
