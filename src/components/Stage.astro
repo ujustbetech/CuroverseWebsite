@@ -1,5 +1,6 @@
 ---
 import Brand from './Brand.astro';
+import WorldSelector from './WorldSelector.astro';
 ---
   <main class="scroll" id="top">
     <div class="stage" id="stage">
@@ -270,87 +271,7 @@ import Brand from './Brand.astro';
         <button class="dot" type="button" data-i="3" style="--n:3" aria-label="Planet Discovery"></button>
       </div>
 
-      <nav class="dock" id="switch" aria-label="Switch planet">
-        <div class="dock-top"><span>Explore the four worlds</span>
-          <span class="arrows"><button class="arr" id="prevP" type="button" aria-label="Previous planet"><svg width="14"
-                height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 6l-6 6 6 6" />
-              </svg></button><button class="arr next" id="nextP" type="button" aria-label="Next planet"><svg width="14"
-                height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" />
-              </svg></button></span>
-        </div>
-        <div class="cards">
-          <button class="pt active" type="button" data-i="0" aria-label="Planet Wild" style="--n:0"
-            aria-current="true"><span class="shape"><span class="in" aria-hidden="true"><svg class="wv"
-                  viewBox="0 0 156 100" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="wa0" x1="0" x2="1">
-                      <stop offset="0" style="stop-color:var(--c)" />
-                      <stop offset="1" style="stop-color:var(--c2)" />
-                    </linearGradient>
-                    <linearGradient id="wb0" x1="1" x2="0">
-                      <stop offset="0" style="stop-color:var(--c2)" />
-                      <stop offset="1" style="stop-color:var(--c)" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa0)" opacity=".6" />
-                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb0)" opacity=".45" />
-                </svg><span class="wm g0">HOLOZOO</span></span><i class="bar"><b></b></i></span></button>
-          <button class="pt" type="button" data-i="1" aria-label="Planet Imagination" style="--n:1"><span
-              class="shape"><span class="in" aria-hidden="true"><svg class="wv" viewBox="0 0 156 100"
-                  preserveAspectRatio="none" style="transform:scaleX(-1)">
-                  <defs>
-                    <linearGradient id="wa1" x1="0" x2="1">
-                      <stop offset="0" style="stop-color:var(--c)" />
-                      <stop offset="1" style="stop-color:var(--c2)" />
-                    </linearGradient>
-                    <linearGradient id="wb1" x1="1" x2="0">
-                      <stop offset="0" style="stop-color:var(--c2)" />
-                      <stop offset="1" style="stop-color:var(--c)" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa1)" opacity=".6" />
-                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb1)" opacity=".45" />
-                </svg><span class="wm"><span class="g1a">IMMERSIVE</span><span class="g1b">ARTS</span></span></span><i
-                class="bar"><b></b></i></span></button>
-          <button class="pt" type="button" data-i="2" aria-label="Planet Innovation" style="--n:2"><span
-              class="shape"><span class="in" aria-hidden="true"><svg class="wv" viewBox="0 0 156 100"
-                  preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="wa2" x1="0" x2="1">
-                      <stop offset="0" style="stop-color:var(--c)" />
-                      <stop offset="1" style="stop-color:var(--c2)" />
-                    </linearGradient>
-                    <linearGradient id="wb2" x1="1" x2="0">
-                      <stop offset="0" style="stop-color:var(--c2)" />
-                      <stop offset="1" style="stop-color:var(--c)" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa2)" opacity=".6" />
-                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb2)" opacity=".45" />
-                </svg><span class="wm g2">STEM LAB</span></span><i class="bar"><b></b></i></span></button>
-          <button class="pt" type="button" data-i="3" aria-label="Planet Discovery" style="--n:3"><span
-              class="shape"><span class="in" aria-hidden="true"><svg class="wv" viewBox="0 0 156 100"
-                  preserveAspectRatio="none" style="transform:scaleX(-1)">
-                  <defs>
-                    <linearGradient id="wa3" x1="0" x2="1">
-                      <stop offset="0" style="stop-color:var(--c)" />
-                      <stop offset="1" style="stop-color:var(--c2)" />
-                    </linearGradient>
-                    <linearGradient id="wb3" x1="1" x2="0">
-                      <stop offset="0" style="stop-color:var(--c2)" />
-                      <stop offset="1" style="stop-color:var(--c)" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M0 60C30 38 56 84 92 58S140 34 156 48V100H0Z" fill="url(#wa3)" opacity=".6" />
-                  <path d="M0 78C34 58 62 98 100 74S140 62 156 70V100H0Z" fill="url(#wb3)" opacity=".45" />
-                </svg><span class="wm"><span class="g3a">SAND</span> <span class="g3b">CAFÉ</span></span></span><i
-                class="bar"><b></b></i></span></button>
-        </div>
-      </nav>
+      <WorldSelector />
 
       <div class="exit" id="exit"></div>
 

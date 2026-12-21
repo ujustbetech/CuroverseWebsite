@@ -1,0 +1,228 @@
+---
+// Each banner supplies three viewBoxes in source pixels, so only the illustration moves.
+const worlds = [
+  {
+    file: 'holozoo', name: 'HoloZoo', planet: 'Wild', size: [1600, 533],
+    art: [0, 107, 428, 334], brand: [432, 181, 697, 100], title: [585, 294, 359, 48],
+    titleWidth: 69, rim: '#76edff', accent: '#00caa3',
+  },
+  {
+    file: 'immersive-arts', name: 'Immersive Arts', planet: 'Imagination', size: [1600, 320],
+    art: [66, 4, 294, 310], brand: [403, 83, 778, 106], title: [550, 192, 489, 47],
+    titleWidth: 90, rim: '#d4a6ff', accent: '#ff84bc',
+  },
+  {
+    file: 'stem-lab', name: 'STEM Lab', planet: 'Innovation', size: [1600, 320],
+    art: [43, 42, 311, 267], brand: [414, 80, 774, 103], title: [565, 188, 475, 56],
+    titleWidth: 72, rim: '#87bcff', accent: '#35edd7',
+  },
+  {
+    file: 'sand-cafe', name: 'Sand Café', planet: 'Discovery', size: [800, 160],
+    art: [615, 4, 185, 154], brand: [210, 36, 381, 54], title: [284, 91, 228, 36],
+    titleWidth: 68, rim: '#ffdb90', accent: '#ff9249',
+  },
+];
+---
+
+<nav class="dock" id="switch" aria-label="Explore the four worlds">
+  <div class="dock-top">
+    <span>Explore the four worlds</span>
+    <div class="arrows">
+      <button id="prevP" type="button" aria-label="Previous world">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button id="nextP" type="button" aria-label="Next world">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+  </div>
+  <div class="cards">
+    {worlds.map((world, index) => (
+      <button
+        type="button"
+        class:list={['pt', { active: index === 0 }]}
+        data-i={index}
+        aria-label={`${world.name} — Planet ${world.planet}`}
+        aria-current={index === 0 ? 'true' : undefined}
+        style={`--n:${index}; --rim:${world.rim}; --accent:${world.accent}`}
+      >
+        <span class="face" aria-hidden="true">
+          {[
+            { region: world.art, width: 95, height: 76 },
+            { region: world.brand, width: 88, height: 15 },
+            { region: world.title, width: world.titleWidth, height: 12 },
+          ].map(({ region, width, height }) => (
+            <svg viewBox={region.join(' ')} width={`${Math.min(width, height * region[2] / region[3])}%`}>
+              <image href={`/media/world-cards/${world.file}.webp`} width={world.size[0]} height={world.size[1]} />
+            </svg>
+          ))}
+        </span>
+        <i class="bar" aria-hidden="true"><b></b></i>
+      </button>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .dock {
+    position: absolute;
+    z-index: 9;
+    left: var(--gut);
+    bottom: var(--world-bottom);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity .35s, visibility 0s .35s;
+  }
+
+  .dock.show {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .dock-top, .arrows, .cards {
+    display: flex;
+    align-items: center;
+  }
+
+  .dock-top {
+    justify-content: space-between;
+    gap: 8px;
+    font: 600 clamp(.85rem, 1.25vw, 1.05rem) var(--font);
+    letter-spacing: -.035em;
+    text-shadow: 0 1px 10px #08041eb3;
+  }
+
+  .arrows { gap: 10px }
+  .arrows button {
+    display: grid;
+    place-items: center;
+    height: var(--world-controls);
+    width: calc(var(--world-controls) + 5px);
+    padding: 0;
+    border: 1px solid #ffffff70;
+    border-radius: 14px;
+    background: #ffffff18;
+    backdrop-filter: blur(12px);
+    color: #fff;
+    cursor: pointer;
+    transition: background .25s, transform .25s;
+  }
+
+  .arrows svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .arrows button:active { transform: scale(.92) }
+
+  .cards {
+    position: relative;
+    gap: clamp(12px, 1.2vw, 18px);
+    padding: var(--world-gap) 16px 16px;
+    margin: 0 -16px -16px;
+  }
+
+  .pt {
+    flex: none;
+    position: relative;
+    width: var(--world-width);
+    aspect-ratio: 100 / 124;
+    border: none;
+    border-radius: calc(var(--world-width) * .15);
+    padding: 0;
+    background: white;
+    box-shadow: 0 6px 18px #0b052e38;
+    cursor: pointer;
+    transition: transform .48s var(--ease), box-shadow .45s;
+  }
+
+  .pt.active {
+    transform: translateY(-6%);
+    box-shadow: 0 0 0 2px #201435, 0 0 0 4px var(--rim), 0 0 26px -5px var(--rim);
+  }
+
+  .pt:focus-visible { outline-offset: 7px }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: 4fr 78fr 4fr 16fr 16fr 7fr / 100%;
+    place-items: center;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .face svg { display: block; height: auto; overflow: hidden; min-height: 0 }
+  .face svg:first-child { grid-row: 2 }
+  .face svg:nth-child(2) { grid-row: 4 }
+  .face svg:last-child { grid-row: 5 }
+
+  .pt .bar {
+    left: 35%;
+    right: 35%;
+    bottom: -13px;
+    background: color-mix(in srgb, var(--rim) 48%, transparent);
+  }
+
+  .pt.active .bar { opacity: 1 }
+  .bar b {
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--rim), var(--accent));
+  }
+
+  @media (hover: hover) {
+    .arrows button:hover { background: #ffffff36 }
+    .pt:not(.active):hover { transform: translateY(-3%) }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .show .pt {
+      animation: arrive .65s var(--ease) calc(.12s + var(--n) * .085s) backwards;
+    }
+
+    .show .pt.active .face svg:first-child {
+      animation: float-art 4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes arrive {
+    from { opacity: 0; translate: 0 22px }
+    to { opacity: 1; translate: 0 0 }
+  }
+
+  @keyframes float-art {
+    0%, 100% { transform: translateY(0) scale(1) }
+    50% { transform: translateY(-2.5%) scale(1.025) }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock, .pt, .pt .bar, .arrows button { transition: none }
+  }
+
+  @media (max-width: 819px), (max-height: 500px) and (orientation: landscape) {
+    .dock {
+      left: 16px;
+      right: 16px;
+      max-width: calc(var(--world-width) * 4 + 36px);
+    }
+    .cards {
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 12px;
+    }
+    .cards::-webkit-scrollbar { display: none }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    .dock { left: 51%; right: 44px }
+  }
+</style>

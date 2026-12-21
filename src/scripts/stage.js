@@ -147,9 +147,16 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         requestAnimationFrame(frame);
       }
 
-      ptEls.concat(dotEls).forEach(function (b) { b.addEventListener('click', function () { goTo(+b.dataset.i) }) });
-      $('#prevP').addEventListener('click', function () { goTo(cur - 1) });
-      $('#nextP').addEventListener('click', function () { goTo(cur + 1) });
+      /* Jump the pinned track to its destination so only the chosen film fades in. */
+      function selectWorld(index) {
+        var next = (index + ptEls.length) % ptEls.length;
+        copiesEl.classList.remove('first');
+        goTo(next, true);
+        setIdx(next);
+      }
+      ptEls.concat(dotEls).forEach(function (b) { b.addEventListener('click', function () { selectWorld(+b.dataset.i) }) });
+      $('#prevP').addEventListener('click', function () { selectWorld(cur - 1) });
+      $('#nextP').addEventListener('click', function () { selectWorld(cur + 1) });
       $('#cta').addEventListener('click', function () { goTo(0) });
       /* Touch screens: one small swipe on the pinned scene moves straight to the next (or previous) world.
          Native scrolling is switched off on the scene, so there is no dead stretch where the finger moves and nothing happens. */
@@ -185,6 +192,11 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
           if (!one || csLock()) return; e.preventDefault();
           if (fired || busy) return;
           var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+          if (shown && dock.contains(e.target) && Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            fired = true;
+            selectWorld(cur + (dx < 0 ? 1 : -1));
+            return;
+          }
           if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx) * 1.3) { fired = true; go(dy < 0 ? 1 : -1) }
         }, { passive: false });
       })();
@@ -310,7 +322,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         var cs = $('#cs'), form = $('#csForm'), em = $('#csEmail'), msg = $('#csMsg'), x = $('#csX'), last = null, html = document.documentElement; if (!cs) return;
         var planet = $('#csPlanet'), fx = (function (q) { return ['planet', 'chars', 'confetti', 'all', 'moon', 'globe', 'doors', 'burst', 'cosmos'].indexOf(q) >= 0 ? q : 'reveal' })(new URLSearchParams(location.search).get('fx')), cfEls = [], G = null, gLoading = false, theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
         var session = 0, focusTimer, reveal = createWaitlistReveal(cs, function (n) {
-          close(); setIdx(n); setTimeout(function () { goTo(n) }, 180)
+          close(); selectWorld(n)
         });
         /* the three.js globe is fetched in the background (idle time, or when the overlay opens), never on first paint */
         function loadGlobe() {
@@ -481,6 +493,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         function close() {
           session++;
           clearTimeout(focusTimer);
+          if (fx === 'reveal') reveal.stop();
           if (burstOnBlast) { cs.removeEventListener('cx:blast', burstOnBlast); burstOnBlast = null }
           setTimeout(function () {
             if (!cs.classList.contains('open')) {
@@ -512,6 +525,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
           var btn = form.querySelector('button[type="submit"]'); if (btn.disabled) return;
           clearTimeout(focusTimer);
           var submittedIn = session;
+          if (fx === 'reveal') reveal.prepareSound(userChose && muted);
           btn.disabled = true; form.classList.toggle('cxb', fx === 'cosmos' || fx === 'reveal'); form.classList.toggle('moon', fx === 'moon'); form.classList.toggle('globe', fx === 'globe' && !G); form.classList.toggle('g3', fx === 'globe' && !!G);  form.classList.add('busy'); if (fx === 'planet' || fx === 'all') { placePlanet(); planet.classList.add('on') } var t0 = Date.now(); msg.className = 'cs-msg'; msg.textContent = 'Sending…';
           function settle(fn) {
             setTimeout(function () { if (session === submittedIn) fn() }, Math.max(0, 800 - (Date.now() - t0)))
