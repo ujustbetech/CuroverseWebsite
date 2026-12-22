@@ -894,22 +894,15 @@
       animation: twinkle var(--d) ease-in-out var(--dl) infinite
     }
 
-    /* sparkles rest while the page is scrolling, so scrolling never competes with them */
-    html.is-scrolling .sp {
-      animation-play-state: paused
-    }
-
     @keyframes twinkle {
 
       0%,
       100% {
-        opacity: 0;
-        transform: scale(.4) rotate(0)
+        opacity: 0
       }
 
       50% {
-        opacity: var(--o);
-        transform: scale(1) rotate(45deg)
+        opacity: var(--o)
       }
     }
 

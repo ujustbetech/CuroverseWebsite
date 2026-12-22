@@ -235,7 +235,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       /* ---- sparkles ---- */
       (function () {
         var host = $('#sparks'), cols = ['#6aa2ff', '#ffd84d', '#ff8fcf'], seed = 7, r = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647 };
-        var n = innerWidth < 820 ? 46 : 90, h = '';
+        var n = innerWidth < 820 ? 12 : 24, h = '';
         for (var i = 0; i < n; i++) { var z = 3 + r() * 7; h += '<i class="sp" style="left:' + (r() * 100).toFixed(2) + '%;top:' + (r() * 100).toFixed(2) + '%;width:' + z.toFixed(1) + 'px;height:' + z.toFixed(1) + 'px;--c:' + cols[i % 3] + ';--d:' + (2.2 + r() * 3.6).toFixed(2) + 's;--dl:-' + (r() * 6).toFixed(2) + 's;--o:' + (.55 + r() * .45).toFixed(2) + '"></i>' }
         host.innerHTML = h;
       })();
