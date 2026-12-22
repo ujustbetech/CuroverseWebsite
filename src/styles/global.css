@@ -861,8 +861,12 @@
       background: var(--c);
       clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
       opacity: 0;
-      filter: drop-shadow(0 0 4px var(--c));
       animation: twinkle var(--d) ease-in-out var(--dl) infinite
+    }
+
+    /* sparkles rest while the page is scrolling, so scrolling never competes with them */
+    html.is-scrolling .sp {
+      animation-play-state: paused
     }
 
     @keyframes twinkle {
@@ -4660,10 +4664,10 @@
 }
 /* ===== About section: rotating feature cards ===== */
 .im0{background-image:url('/media/about-1.jpg')}.im1{background-image:url('/media/about-2.jpg')}
-.im2{background-image:url('/media/about-3-CURO-Verse.png');transform-origin:right center}
+.im2{background-image:url('/media/about-3-CURO-Verse.webp');transform-origin:right center}
 .after .sec.about{padding-top:var(--secpad);padding-bottom:var(--secpad)}
 .sec.about .sc-head{max-width:860px}
-.ab5{--g:clamp(12px,1.4vw,20px);position:relative;max-width:1180px;margin:clamp(32px,4.5vw,60px) auto 0;height:clamp(420px,40vw,540px)}
+.ab5{--g:clamp(12px,1.4vw,20px);contain:layout;position:relative;max-width:1180px;margin:clamp(32px,4.5vw,60px) auto 0;height:clamp(420px,40vw,540px)}
 .ac{position:absolute;overflow:hidden;isolation:isolate;border-radius:clamp(20px,2vw,28px);color:#fff;background:#d9d2c8;border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 50px -30px rgba(40,30,100,.45);cursor:pointer;outline-offset:3px;
   transition:left .95s var(--ease),top .95s var(--ease),width .95s var(--ease),height .95s var(--ease)}
 .ac.s0{z-index:2;left:0;top:0;width:calc(66% - var(--g)/2);height:100%;cursor:default}

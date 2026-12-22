@@ -14,7 +14,7 @@ import Brand from './Brand.astro';
   function paint(){order.forEach(function(ci,slot){var c=cs[ci];c.classList.remove('s0','s1','s2');c.classList.add('s'+slot);c.setAttribute('aria-expanded',slot===0);c.tabIndex=slot===0?-1:0})}
   function rotateTo(ci){var k=order.indexOf(ci);if(k>0)order=order.slice(k).concat(order.slice(0,k))}
   function stop(){clearTimeout(tm);box.classList.remove('run')}
-  function arm(){stop();if(rm||!vis||paused)return;void box.offsetWidth;box.classList.add('run');tm=setTimeout(function(){rotateTo(order[1]);paint();arm()},4000)}
+  function arm(){stop();if(rm||!vis||paused)return;void box.offsetWidth;box.classList.add('run');tm=setTimeout(function tick(){if(document.documentElement.classList.contains('is-scrolling')){tm=setTimeout(tick,400);return}rotateTo(order[1]);paint();arm()},4000)}
   cs.forEach(function(c,k){function pick(){if(order[0]===k)return;rotateTo(k);paint();arm()}
     c.addEventListener('click',pick);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
   box.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){paused=true;stop()}});

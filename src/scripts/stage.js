@@ -613,7 +613,11 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       /* nav tone: dark glass over the light sections, original glass elsewhere */
       var navEl = $('.nav'), afterEl = $('#after'), footEl = $('#footer');
       function navTone() { var a = afterEl.getBoundingClientRect(), f = footEl.getBoundingClientRect(); navEl.classList.toggle('on-light', a.top < 60 && f.top > 60) }
-      addEventListener('scroll', navTone, { passive: true }); addEventListener('resize', navTone); navTone();
+      /* one layout read per frame (not per scroll event), and the sparkles pause while scrolling */
+      var navRaf = 0, scrollT = 0, rootEl = document.documentElement;
+      function onScrollTick() { navRaf = 0; navTone() }
+      function onScroll() { if (!navRaf) navRaf = requestAnimationFrame(onScrollTick); rootEl.classList.add('is-scrolling'); clearTimeout(scrollT); scrollT = setTimeout(function () { rootEl.classList.remove('is-scrolling') }, 140) }
+      addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', navTone); navTone();
       ['pointerdown', 'keydown', 'touchend', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { if (planetsOn) { var v = activeVid(); if (v.paused && !v.ended) keepV(v) } }, { passive: true }) });
       snd.classList.add('show');
       keepV(heroVid);
