@@ -26,6 +26,8 @@
     if (e.ctrlKey || e.defaultPrevented || e.deltaY === 0) return;          // pinch-zoom, handled, horizontal
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (root.classList.contains('cs-lock')) return;                           // waitlist overlay is open
+    var hero = document.querySelector('.scroll');                             // the film scenes already ease their own progress,
+    if (hero && (window.pageYOffset || 0) < hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.5 && !animating) return; // so do not smooth twice there
     var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
     if (e.deltaMode === 0 && Math.abs(dy) < 40) return;                       // trackpad: already smooth, leave it native
     e.preventDefault();

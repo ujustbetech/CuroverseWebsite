@@ -15,7 +15,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       var Q1 = .935, T = .16;             /* share of the scroll used by the hero -> planets fade */
       var TINTS = ['#06181e', '#1a1046', '#14263f', '#46290f'];
       function csLock() { return document.documentElement.classList.contains('cs-lock') }
-      var LEAD = 1.1, autoLock = false, lockT = 0, MV = .55, cur = 0, shown = false, planetsOn = false, muted = true, ps = 0, last = 0, firstT = 0, pauseT = 0;
+      var LEAD = 1.1, autoLock = false, lockT = 0, MV = .55, cur = 0, shown = false, planetsOn = false, muted = true, ps = 0, last = 0, firstT = 0, pauseT = 0, gone = false, toAbout = false;
 
       function playV(v) { try { v.currentTime = 0 } catch (e) { } var p = v.play(); if (p && p.catch) p.catch(function () { }) }
       function keepV(v) { var p = v.play(); if (p && p.catch) p.catch(function () { }) }
@@ -61,6 +61,8 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
          so nothing is trimmed and there is no frozen last frame or hard cut. After the last, back to the first. */
       function advance() {
         if (ps > Q1 - .02) return;
+        /* after the last film (Planet Discovery) the page moves on to About, it does not loop back to the first world */
+        if (cur === 3) { if (toAbout) return; toAbout = true; var ab = document.getElementById('about'); if (ab) ab.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return }
         var n = (cur + 1) % 4; autoLock = true; clearTimeout(lockT); lockT = setTimeout(function () { autoLock = false }, 3500);
         setIdx(n); goTo(n, n === 0);
       }
@@ -114,6 +116,9 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         if (hv !== lastVol) { lastVol = hv; heroVid.volume = hv }
         if (hm !== lastMuted) { lastMuted = hm; heroVid.muted = hm }
         exv = ex; music(dt, t);
+        /* once the scene has scrolled away its film stops; coming back plays the current world again from the start */
+        if (ex >= .999) { if (!gone) { gone = true; toAbout = true; pvids.forEach(function (v) { v.pause() }) } }
+        else if (gone) { gone = false; toAbout = false; if (planetsOn) playV(activeVid()) }
         if (po < .999) { if (heroVid.paused) keepV(heroVid) } else if (!heroVid.paused) { heroVid.pause() }
         if (po >= .999 && !planetsOn) { planetsOn = true; var v = activeVid(); playV(v) }
         else if (po <= .02 && planetsOn) { planetsOn = false; clearTimeout(pauseT); pauseT = setTimeout(function () { if (!planetsOn) pvids.forEach(function (v) { v.pause() }) }, 800) }
@@ -123,7 +128,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         } else if (shown && tr < .65) {
           shown = false; panel.classList.remove('show'); dock.classList.remove('show'); dotsEl.classList.remove('show'); setIdx(0, true);
         }
-        if (planetsOn && shown) { var avp = activeVid(); if (avp.paused && !avp.ended && avp.readyState > 1 && t - (avp._rt || 0) > .5) { avp._rt = t; keepV(avp) } }
+        if (planetsOn && shown && !gone) { var avp = activeVid(); if (avp.paused && !avp.ended && avp.readyState > 1 && t - (avp._rt || 0) > .5) { avp._rt = t; keepV(avp) } }
         if (shown) {
           var f = pq * 4, ni = cur;
           if (f >= cur + 1.04) ni = Math.min(3, Math.floor(f - .04)); else if (f < cur - .04) ni = Math.max(0, Math.floor(f + .04));
@@ -618,7 +623,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       function onScrollTick() { navRaf = 0; navTone() }
       function onScroll() { if (!navRaf) navRaf = requestAnimationFrame(onScrollTick); rootEl.classList.add('is-scrolling'); clearTimeout(scrollT); scrollT = setTimeout(function () { rootEl.classList.remove('is-scrolling') }, 140) }
       addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', navTone); navTone();
-      ['pointerdown', 'keydown', 'touchend', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { if (planetsOn) { var v = activeVid(); if (v.paused && !v.ended) keepV(v) } }, { passive: true }) });
+      ['pointerdown', 'keydown', 'touchend', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { if (planetsOn && !gone) { var v = activeVid(); if (v.paused && !v.ended) keepV(v) } }, { passive: true }) });
       snd.classList.add('show');
       keepV(heroVid);
       requestAnimationFrame(frame);
