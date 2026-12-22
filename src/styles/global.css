@@ -858,7 +858,7 @@
     }
 
 
-    /* exit veil: the pinned stage ends in the same light colour the About section starts with */
+    /* exit veil: the pinned stage ends in the same night colour the next section starts with */
     .exit {
       position: absolute;
       inset: 0;
@@ -866,7 +866,7 @@
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
-      background: linear-gradient(180deg, #ebe9f7 0%, #f7f6fb 60%)
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, #10103a 0%, var(--night) 70%)
     }
 
     /* shared sections */
