@@ -15,7 +15,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       var Q1 = .935, T = .16;             /* share of the scroll used by the hero -> planets fade */
       var TINTS = ['#06181e', '#1a1046', '#14263f', '#46290f'];
       function csLock() { return document.documentElement.classList.contains('cs-lock') }
-      var LEAD = 1.1, autoLock = false, lockT = 0, MV = .55, cur = 0, shown = false, planetsOn = false, muted = true, ps = 0, last = 0, firstT = 0, pauseT = 0, gone = false, toAbout = false;
+      var LEAD = 1.1, autoLock = false, lockT = 0, MV = .55, cur = 0, shown = false, planetsOn = false, muted = true, ps = 0, last = 0, firstT = 0, pauseT = 0, gone = false, toAbout = false, lastInput = 0;
 
       function playV(v) { try { v.currentTime = 0 } catch (e) { } var p = v.play(); if (p && p.catch) p.catch(function () { }) }
       function keepV(v) { var p = v.play(); if (p && p.catch) p.catch(function () { }) }
@@ -62,7 +62,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       function advance() {
         if (ps > Q1 - .02) return;
         /* after the last film (Planet Discovery) the page moves on to About, it does not loop back to the first world */
-        if (cur === 3) { if (toAbout) return; toAbout = true; var ab = document.getElementById('about'); if (ab) ab.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return }
+        if (cur === 3) { if (toAbout || performance.now() - lastInput < 900) return; toAbout = true; var ab = document.getElementById('about'); if (ab) ab.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return }
         var n = (cur + 1) % 4; autoLock = true; clearTimeout(lockT); lockT = setTimeout(function () { autoLock = false }, 3500);
         setIdx(n); goTo(n, n === 0);
       }
@@ -135,7 +135,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
           if (autoLock) { if (ni === cur) { autoLock = false; clearTimeout(lockT) } }
           else {
             if (ni !== cur) { copiesEl.classList.remove('first'); setIdx(ni) }
-            else { var av0 = activeVid(); if (av0.duration && !av0.paused && av0.duration - av0.currentTime <= LEAD) advance() }
+            else { var av0 = activeVid(); if (av0.duration && ((!av0.paused && av0.duration - av0.currentTime <= LEAD) || (cur === 3 && av0.ended && !toAbout))) advance() }
           }
         }
         setCue(!shown ? 'Scroll' : (cur < 3 ? 'Next world' : 'Back to start'), shown);
@@ -626,5 +626,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       ['pointerdown', 'keydown', 'touchend', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { if (planetsOn && !gone) { var v = activeVid(); if (v.paused && !v.ended) keepV(v) } }, { passive: true }) });
       snd.classList.add('show');
       keepV(heroVid);
+      /* the move to About never takes over while the visitor is scrolling or touching the page: it waits until they are idle */
+      ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach(function (ev) { addEventListener(ev, function () { lastInput = performance.now() }, { passive: true }) });
       requestAnimationFrame(frame);
     })();
