@@ -1,0 +1,30 @@
+# Local test rig for the waitlist. Not deployed anywhere.
+#   docker compose up -d --build
+#   site:    http://localhost:8080   (serves ../dist, run `npm run build` first)
+#   dev:     npm run dev  ->  http://localhost:4321 (live reload; /waitlist.php proxied to :8081)
+#   inbox:   http://localhost:8025   (Mailpit: shows every email the form sends)
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - ../dist:/var/www/html:ro
+    depends_on:
+      - mailpit
+
+  # Dev: serves public/ live (waitlist.php + templates), so PHP edits need no rebuild.
+  # `astro dev` (port 4321) proxies /waitlist.php to this one.
+  web-dev:
+    build: .
+    ports:
+      - "8081:80"
+    volumes:
+      - ../public:/var/www/html:ro
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"

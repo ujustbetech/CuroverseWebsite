@@ -7,48 +7,26 @@ import WorldSelector from './WorldSelector.astro';
 
       <div class="hero-media" id="heroMedia">
         <video id="heroVid"
-          data-src="/media/video-01.mp4" data-src-m="/media/video-01-m.mp4" data-src-hd="/media/video-01-hd.mp4"
+          data-src="/media/video-01.mp4" data-src-m="/media/video-01-m.mp4" data-src-hd="/media/video-01-hd.mp4" data-src-mh="/media/video-01-mh.mp4"
           poster="/media/image-02.webp"
           autoplay muted loop playsinline preload="auto"></video>
         <script is:inline>(function(){var c=navigator.connection,w=innerWidth||document.documentElement.clientWidth||screen.width,m=w<=900||Math.min(screen.width,screen.height)<=600||!!(c&&c.saveData);window.__mobileMedia=m;var v=document.getElementById('heroVid');v.src=m?v.dataset.srcM:v.dataset.src})()</script>
-        <script is:inline>(function(){
-          /* Start with the light file, then upgrade to HD on fast networks. Swap happens at the loop restart so it looks like a normal cut. */
-          var v=document.getElementById('heroVid'),c=navigator.connection;
-          if(window.__mobileMedia||!v.dataset.srcHd)return;
-          if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
-          function go(){
-            var h=document.createElement('video');h.muted=true;h.preload='auto';h.src=v.dataset.srcHd;
-            h.addEventListener('canplaythrough',function(){
-              var last=v.currentTime,done=false;
-              function swap(t){
-                if(done)return;done=true;v.removeEventListener('timeupdate',tick);
-                var was=!v.paused;v.src=v.dataset.srcHd;
-                v.addEventListener('loadeddata',function(){try{v.currentTime=t}catch(e){}if(was)v.play().catch(function(){})},{once:true});
-              }
-              function tick(){if(v.currentTime<last-1)swap(0);last=v.currentTime}
-              v.addEventListener('timeupdate',tick);
-              setTimeout(function(){swap(v.currentTime)},40000);
-            },{once:true});
-            h.load();
-          }
-          if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});
-        })()</script>
       </div>
 
       <div class="planets" id="planets" aria-hidden="true">
         <div class="shot active" data-i="0"><video muted playsinline preload="none"
             src="/media/video-02.mp4" data-src-m="/media/video-02-m.mp4"
-            data-src-hd="/media/video-02-hd.mp4"
+            data-src-hd="/media/video-02-hd.mp4" data-src-mh="/media/video-02-mh.mp4"
             data-poster="/media/image-03.webp"></video>
         </div>
         <div class="shot" data-i="1"><video muted playsinline preload="none"
             src="/media/video-03.mp4" data-src-m="/media/video-03-m.mp4"
-            data-src-hd="/media/video-03-hd.mp4"
+            data-src-hd="/media/video-03-hd.mp4" data-src-mh="/media/video-03-mh.mp4"
             data-poster="/media/image-04.webp"></video>
         </div>
         <div class="shot" data-i="2"><video muted playsinline preload="none"
             src="/media/video-04.mp4" data-src-m="/media/video-04-m.mp4"
-            data-src-hd="/media/video-04-hd.mp4"
+            data-src-hd="/media/video-04-hd.mp4" data-src-mh="/media/video-04-mh.mp4"
             data-poster="/media/image-05.webp"></video>
         </div>
         <div class="shot" data-i="3"><video muted playsinline preload="none"
@@ -57,25 +35,63 @@ import WorldSelector from './WorldSelector.astro';
         </div>
       </div>
       <script is:inline>(function(){
-        /* Planet shots: upgrade each to HD on fast desktop networks. Swap only while the shot is not playing (shots always restart from 0). */
+        /* Quality upgrade by measured network speed (not the connection label).
+           Phones get a mid-quality file (data-src-mh), laptops get HD (data-src-hd). The file is downloaded while its speed is measured;
+           if it is too slow the download is cancelled and the light file stays. Hero swaps at its loop restart; planet shots swap while not playing. */
         var c=navigator.connection;
-        if(window.__mobileMedia)return;
-        if(c&&(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')))return;
-        var list=[].slice.call(document.querySelectorAll('.shot video[data-src-hd]'));
-        function next(){
-          var v=list.shift();if(!v)return;
-          var h=document.createElement('video');h.muted=true;h.preload='auto';h.src=v.dataset.srcHd;
-          h.addEventListener('canplaythrough',function(){
-            var t=setInterval(function(){
-              var active=v.parentNode.classList.contains('active');
-              if(v.paused&&(!active||v.currentTime===0)){clearInterval(t);v.src=v.dataset.srcHd;next()}
-            },1500);
-          },{once:true});
-          h.addEventListener('error',next,{once:true});
-          h.load();
+        if((c&&c.saveData)||!window.fetch||!window.AbortController||!window.URL)return;
+        var mob=!!window.__mobileMedia,attr=mob?'srcMh':'srcHd',need=mob?4:6; /* Mbps needed to start the upgrade */
+        var hero=document.getElementById('heroVid');
+        var shots=[].slice.call(document.querySelectorAll('.shot video')).filter(function(v){return v.dataset[attr]});
+        function grab(url){
+          return new Promise(function(res){
+            var ctl=new AbortController(),t0=performance.now(),got=0,parts=[],decided=false;
+            fetch(url,{signal:ctl.signal}).then(function(r){
+              if(!r.ok||!r.body){res(null);return}
+              var rd=r.body.getReader();
+              (function pump(){
+                rd.read().then(function(x){
+                  if(x.done){res(URL.createObjectURL(new Blob(parts,{type:'video/mp4'})));return}
+                  parts.push(x.value);got+=x.value.length;
+                  var s=(performance.now()-t0)/1000;
+                  if(!decided&&s>=1.5){decided=true;if(got*8/s/1e6<need){ctl.abort();res(null);return}}
+                  pump();
+                }).catch(function(){res(null)});
+              })();
+            }).catch(function(){res(null)});
+          });
         }
-        function go(){setTimeout(next,4000)}
-        if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});
+        function swapHero(u){
+          var v=hero,last=v.currentTime,fin=false;
+          function swap(t){
+            if(fin)return;fin=true;v.removeEventListener('timeupdate',tick);
+            var was=!v.paused;v.src=u;
+            v.addEventListener('loadeddata',function(){try{v.currentTime=t}catch(e){}if(was)v.play().catch(function(){})},{once:true});
+          }
+          function tick(){if(v.currentTime<last-1)swap(0);last=v.currentTime}
+          v.addEventListener('timeupdate',tick);
+          setTimeout(function(){swap(v.currentTime)},40000);
+        }
+        function swapShot(v,u){
+          var t=setInterval(function(){
+            var active=v.parentNode.classList.contains('active');
+            if(v.paused&&(!active||v.currentTime===0)){clearInterval(t);v.src=u}
+          },1500);
+        }
+        function run(){
+          var q=[];
+          if(hero&&hero.dataset[attr])q.push({v:hero,hero:1});
+          shots.forEach(function(v){q.push({v:v})});
+          (function next(){
+            var it=q.shift();if(!it)return;
+            grab(it.v.dataset[attr]).then(function(u){
+              if(!u)return; /* too slow: stop, keep the light files */
+              if(it.hero)swapHero(u);else swapShot(it.v,u);
+              next();
+            });
+          })();
+        }
+        if(document.readyState==='complete')setTimeout(run,300);else addEventListener('load',function(){setTimeout(run,300)},{once:true});
       })()</script>
       <audio id="mu0"
         src="/media/audio-01.mp3"
