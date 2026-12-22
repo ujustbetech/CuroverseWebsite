@@ -15,7 +15,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       var Q1 = .935, T = .16;             /* share of the scroll used by the hero -> planets fade */
       var TINTS = ['#06181e', '#1a1046', '#14263f', '#46290f'];
       function csLock() { return document.documentElement.classList.contains('cs-lock') }
-      var LEAD = 1.1, autoLock = false, lockT = 0, MV = .55, cur = 0, shown = false, planetsOn = false, muted = true, ps = 0, last = 0, firstT = 0, pauseT = 0, gone = false, toAbout = false, lastInput = 0;
+      var MV = .55, cur = 0, shown = false, planetsOn = false, muted = true, ps = 0, last = 0, firstT = 0, pauseT = 0, gone = false;
 
       function playV(v) { try { v.currentTime = 0 } catch (e) { } var p = v.play(); if (p && p.catch) p.catch(function () { }) }
       function keepV(v) { var p = v.play(); if (p && p.catch) p.catch(function () { }) }
@@ -56,17 +56,6 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
           else { setTimeout(function () { if (v !== activeVid()) v.pause() }, 1400) }
         });
       }
-
-      /* each film plays to its last frame. The next planet starts fading in over the final second,
-         so nothing is trimmed and there is no frozen last frame or hard cut. After the last, back to the first. */
-      function advance() {
-        if (ps > Q1 - .02) return;
-        /* after the last film (Planet Discovery) the page moves on to About, it does not loop back to the first world */
-        if (cur === 3) { if (toAbout || performance.now() - lastInput < 900) return; toAbout = true; var ab = document.getElementById('about'); if (ab) ab.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return }
-        var n = (cur + 1) % 4; autoLock = true; clearTimeout(lockT); lockT = setTimeout(function () { autoLock = false }, 3500);
-        setIdx(n); goTo(n, n === 0);
-      }
-      pvids.forEach(function (v, k) { v.addEventListener('ended', function () { if (shown && k === cur && !autoLock) advance() }) });
 
       mus.forEach(function (a) { a._v = 0; a._restart = true; a._t = 0 });
       /* one track per planet: fades in while its planet is on screen, out when it leaves */
@@ -117,8 +106,8 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         if (hm !== lastMuted) { lastMuted = hm; heroVid.muted = hm }
         exv = ex; music(dt, t);
         /* once the scene has scrolled away its film stops; coming back plays the current world again from the start */
-        if (ex >= .999) { if (!gone) { gone = true; toAbout = true; pvids.forEach(function (v) { v.pause() }) } }
-        else if (gone) { gone = false; toAbout = false; if (planetsOn) playV(activeVid()) }
+        if (ex >= .999) { if (!gone) { gone = true; pvids.forEach(function (v) { v.pause() }) } }
+        else if (gone) { gone = false; if (planetsOn) playV(activeVid()) }
         if (po < .999) { if (heroVid.paused) keepV(heroVid) } else if (!heroVid.paused) { heroVid.pause() }
         if (po >= .999 && !planetsOn) { planetsOn = true; var v = activeVid(); playV(v) }
         else if (po <= .02 && planetsOn) { planetsOn = false; clearTimeout(pauseT); pauseT = setTimeout(function () { if (!planetsOn) pvids.forEach(function (v) { v.pause() }) }, 800) }
@@ -132,11 +121,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
         if (shown) {
           var f = pq * 4, ni = cur;
           if (f >= cur + 1.04) ni = Math.min(3, Math.floor(f - .04)); else if (f < cur - .04) ni = Math.max(0, Math.floor(f + .04));
-          if (autoLock) { if (ni === cur) { autoLock = false; clearTimeout(lockT) } }
-          else {
-            if (ni !== cur) { copiesEl.classList.remove('first'); setIdx(ni) }
-            else { var av0 = activeVid(); if (av0.duration && ((!av0.paused && av0.duration - av0.currentTime <= LEAD) || (cur === 3 && av0.ended && !toAbout))) advance() }
-          }
+          if (ni !== cur) { copiesEl.classList.remove('first'); setIdx(ni) }
         }
         setCue(!shown ? 'Scroll' : (cur < 3 ? 'Next world' : 'Back to start'), shown);
         /* progress line under the active thumbnail */
@@ -163,48 +148,6 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       $('#prevP').addEventListener('click', function () { selectWorld(cur - 1) });
       $('#nextP').addEventListener('click', function () { selectWorld(cur + 1) });
       $('#cta').addEventListener('click', function () { goTo(0) });
-      /* Touch screens: one small swipe on the pinned scene moves straight to the next (or previous) world.
-         Native scrolling is switched off on the scene, so there is no dead stretch where the finger moves and nothing happens. */
-      if (!reduce && matchMedia('(pointer: coarse)').matches) (function () {
-        var busy = false, x0 = 0, y0 = 0, fired = false, one = false, anim = 0;
-        document.documentElement.classList.add('swipe-steps');
-        /* the last stop is the top of the next section, so there is no empty dark screen between Sand Cafe and it */
-        function stops() { var b = trackTop, m = trackMax, a = document.getElementById('after'); return [b, b + m * qFor(0), b + m * qFor(1), b + m * qFor(2), b + m * qFor(3), a ? a.getBoundingClientRect().top + (window.pageYOffset || 0) : b + scroller.offsetHeight] }
-        function tween(to) {
-          var from = window.pageYOffset || 0, t0 = 0, dur = Math.min(900, 520 + Math.abs(to - from) * .18);
-          busy = true; cancelAnimationFrame(anim);
-          function step(now) {
-            if (!t0) t0 = now; var u = clamp((now - t0) / dur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-            window.scrollTo(0, from + (to - from) * e);
-            if (u < 1) anim = requestAnimationFrame(step); else setTimeout(function () { busy = false }, 120)
-          }
-          anim = requestAnimationFrame(step)
-        }
-        function go(dir) {
-          var y = window.pageYOffset || 0, W = stops(), eps = trackMax * .02, k, to = null;
-          if (dir > 0) { for (k = 0; k < W.length; k++) if (W[k] > y + eps) { to = W[k]; break } if (to === null) to = y + window.innerHeight * .9 }
-          else { for (k = W.length - 1; k >= 0; k--) if (W[k] < y - eps) { to = W[k]; break } if (to === null) return }
-          /* tell the scene which world is coming up, so it starts changing at once (same hand-off the auto-advance uses) */
-          if (shown || to > trackTop) {
-            var f = clamp(((to - trackTop) / trackMax - T) / (Q1 - T)) * 4, n = clamp(Math.floor(f), 0, 3);
-            if (to - trackTop >= trackMax * (Q1 - .02) || (to - trackTop) / trackMax < T) n = cur;
-            if (n !== cur) { autoLock = true; clearTimeout(lockT); lockT = setTimeout(function () { autoLock = false }, 3500); setIdx(n) }
-          }
-          tween(to)
-        }
-        stage.addEventListener('touchstart', function (e) { one = e.touches.length === 1; fired = false; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
-        stage.addEventListener('touchmove', function (e) {
-          if (!one || csLock()) return; e.preventDefault();
-          if (fired || busy) return;
-          var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
-          if (shown && dock.contains(e.target) && Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-            fired = true;
-            selectWorld(cur + (dx < 0 ? 1 : -1));
-            return;
-          }
-          if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx) * 1.3) { fired = true; go(dy < 0 ? 1 : -1) }
-        }, { passive: false });
-      })();
       /* sound: browsers only allow it after a click/tap/key press, so the first one switches it on */
       var userChose = false;
       function setMuted(m) {
@@ -643,7 +586,5 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       ['pointerdown', 'keydown', 'touchend', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { if (planetsOn && !gone) { var v = activeVid(); if (v.paused && !v.ended) keepV(v) } }, { passive: true }) });
       snd.classList.add('show');
       keepV(heroVid);
-      /* the move to About never takes over while the visitor is scrolling or touching the page: it waits until they are idle */
-      ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown', 'scroll'].forEach(function (ev) { addEventListener(ev, function () { lastInput = performance.now() }, { passive: true }) });
       requestAnimationFrame(frame);
     })();

@@ -4588,10 +4588,6 @@
       margin: -11px 0 0 -11px
     }
 
-/* phones: the scene steps by swipe in script, so the browser must not also scroll it by itself (the two fought each other) */
-.swipe-steps .stage { touch-action: pinch-zoom }
-
-
 /* ===== from the updated design file: About section, footer contact, nav logo pulse ===== */
 .fcontact {
   display: grid;
