@@ -12,8 +12,8 @@
 
   var root = document.documentElement;
   var cur = window.pageYOffset || 0, target = cur, raf = 0, last = 0, animating = false;
-  var EASE = 6; // higher = snappier glide, lower = slower and softer
-  var attached = false, prev = null;
+  var EASE = 9; // higher = snappier glide, lower = slower and softer
+  var attached = false, prev = null, streak = 0;
 
   function maxY() { return Math.max(0, root.scrollHeight - window.innerHeight) }
   function clamp(v) { return Math.min(maxY(), Math.max(0, v)) }
@@ -32,10 +32,16 @@
   function classify(e) {
     var now = e.timeStamp || performance.now(), dy = Math.abs(e.deltaY), p = prev;
     prev = { t: now, dy: dy };
+    if (dy % 1 !== 0) { streak = 0; return 'pad' }                            // fractional values are always a touchpad
     if (e.deltaMode === 1 || e.deltaMode === 2) return 'mouse';
-    if (dy % 1 !== 0 || dy < 50) return 'pad';
-    if (p && now - p.t < 80 && p.dy !== dy) return 'pad';
-    if (p && p.dy === dy && now - p.t < 800) return 'mouse';
+    if (dy < 50) { streak = 0; return 'pad' }
+    if (p && now - p.t < 80 && p.dy !== dy) { streak = 0; return 'pad' }
+    if (p && p.dy === dy && now - p.t < 800) {
+      streak++;
+      // fast repeats of one value can also be a touchpad flick, so they need a longer run before they count as a mouse
+      return (now - p.t < 80 ? streak >= 3 : streak >= 1) ? 'mouse' : '';
+    }
+    streak = 0;
     return '';
   }
 
@@ -43,6 +49,21 @@
     if (raf) cancelAnimationFrame(raf);
     raf = 0; animating = false; last = 0;
     cur = target = window.pageYOffset || 0;
+  }
+
+  // Anything the visitor does besides the wheel takes control back at once, so a glide never fights it.
+  ['keydown', 'pointerdown', 'touchstart'].forEach(function (ev) {
+    addEventListener(ev, function () { if (animating) stopGlide() }, { passive: true, capture: true });
+  });
+
+  // True if something under the cursor can scroll vertically by itself (it should get the wheel, not the page).
+  function innerScroller(el) {
+    while (el && el !== root && el !== document.body && el.nodeType === 1) {
+      var oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true;
+      el = el.parentElement;
+    }
+    return false;
   }
 
   function attach() { if (!attached) { attached = true; addEventListener('wheel', onSmooth, { passive: false }) } }
@@ -59,6 +80,7 @@
   function onSmooth(e) {
     if (e.ctrlKey || e.defaultPrevented || e.deltaY === 0) return;           // pinch-zoom, handled, nothing to do
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;                     // horizontal
+    if (innerScroller(e.target)) return;                                     // let a nested scroller use the wheel
     if (root.classList.contains('cs-lock')) return;                           // waitlist overlay is open
     var hero = document.querySelector('.scroll');                             // the film scenes already ease their own progress,
     if (hero && (window.pageYOffset || 0) < hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.5 && !animating) return; // so do not smooth twice there

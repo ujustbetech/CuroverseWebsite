@@ -225,7 +225,7 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       mb.addEventListener('click', function () { var o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', String(o)) });
       $$('.nav a').forEach(function (a) {
         if (a.classList.contains('nav-logo')) return; a.addEventListener('click', function (e) {
-          e.preventDefault(); menu.classList.remove('open'); mb.setAttribute('aria-expanded', 'false');
+          e.preventDefault(); menu.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); holdNav(a.hasAttribute('data-worlds') ? 'worlds' : (a.getAttribute('href') || '').slice(1));
           if (a.hasAttribute('data-worlds')) goTo(0);
           else { var h = a.getAttribute('href'); if (h && h.length > 1 && h !== '#tickets') { var tg = document.getElementById(h.slice(1)); if (tg) tg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }) } }
         })
@@ -618,10 +618,27 @@ import { createWaitlistReveal } from './waitlist-reveal.js';
       /* nav tone: dark glass over the light sections, original glass elsewhere */
       var navEl = $('.nav'), afterEl = $('#after'), footEl = $('#footer');
       function navTone() { var a = afterEl.getBoundingClientRect(), f = footEl.getBoundingClientRect(); navEl.classList.toggle('on-light', a.top < 60 && f.top > 60) }
+      /* nav highlight: the link of the section on screen is marked, and a click marks its target at once (no flicker on the way there) */
+      var navLinks = $$('.nav-links a, .menu a'), navHold = null, NAV_KEYS = { worlds: 1, about: 1, families: 1, schools: 1 };
+      function setActive(key) {
+        navLinks.forEach(function (a) {
+          var k = a.hasAttribute('data-worlds') ? 'worlds' : (a.getAttribute('href') || '').slice(1), on = k === key;
+          if (a._on !== on) { a._on = on; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') }
+        })
+      }
+      function holdNav(key) { navHold = NAV_KEYS[key] ? key : null; setActive(navHold) }
+      function syncNav() {
+        if (navHold) { setActive(navHold); return }
+        var probe = innerHeight * .4, key = 'worlds';
+        ['about', 'programs', 'families', 'schools', 'gurugram', 'footer'].forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= probe) key = id });
+        setActive(NAV_KEYS[key] ? key : null)
+      }
+      ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { navHold = null }, { passive: true }) });
+      addEventListener('resize', syncNav); syncNav();
       /* one layout read per frame (not per scroll event), and the sparkles pause while scrolling */
       var navRaf = 0, scrollT = 0, rootEl = document.documentElement;
-      function onScrollTick() { navRaf = 0; navTone() }
-      function onScroll() { if (!navRaf) navRaf = requestAnimationFrame(onScrollTick); rootEl.classList.add('is-scrolling'); clearTimeout(scrollT); scrollT = setTimeout(function () { rootEl.classList.remove('is-scrolling') }, 140) }
+      function onScrollTick() { navRaf = 0; navTone(); syncNav() }
+      function onScroll() { if (!navRaf) navRaf = requestAnimationFrame(onScrollTick); rootEl.classList.add('is-scrolling'); clearTimeout(scrollT); scrollT = setTimeout(function () { rootEl.classList.remove('is-scrolling'); navHold = null; syncNav() }, 140) }
       addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', navTone); navTone();
       ['pointerdown', 'keydown', 'touchend', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { if (planetsOn && !gone) { var v = activeVid(); if (v.paused && !v.ended) keepV(v) } }, { passive: true }) });
       snd.classList.add('show');
